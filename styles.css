@@ -1,0 +1,157 @@
+:root {
+  --bg: #f7f7f5;
+  --surface: #fff;
+  --fg: #14201f;
+  --muted: #5b6b69;
+  --accent: #0f766e;
+  --border: #e2e6e5;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101615;
+    --surface: #18211f;
+    --fg: #e9efed;
+    --muted: #9fb0ad;
+    --accent: #2dd4bf;
+    --border: #263230;
+  }
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+#view {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 20px 16px calc(28px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+h1 { font-size: 26px; margin: 0; letter-spacing: -0.02em; }
+.muted { color: var(--muted); margin: 0; font-size: 14px; }
+.hero { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding-top: 8px; }
+.chips { display: flex; gap: 6px; }
+.chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 24px 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.emoji { font-size: 76px; line-height: 1.1; }
+.word { font-size: 32px; font-weight: 700; letter-spacing: -0.02em; }
+.en { font-size: 16px; }
+
+.btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--fg);
+  border-radius: 12px;
+  min-height: 48px;
+  padding: 0 18px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  width: 100%;
+  margin-top: 6px;
+}
+.btn:active { transform: scale(0.99); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.ghost {
+  appearance: none;
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--fg);
+  border-radius: 12px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 14px;
+  font: inherit;
+  cursor: pointer;
+}
+.ghost.wide { width: 100%; }
+
+.row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.row .muted { text-align: center; }
+
+.topics { display: flex; flex-direction: column; gap: 10px; }
+.topic {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  gap: 2px 12px;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 14px;
+  font: inherit;
+  color: var(--fg);
+  cursor: pointer;
+}
+.topic.static { cursor: default; }
+.temoji { grid-row: span 2; font-size: 30px; }
+.ttitle { font-weight: 650; font-size: 17px; }
+.bar {
+  grid-column: 2 / 4;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--border);
+  overflow: hidden;
+}
+.bar i { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
+
+.opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.opt {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  min-height: 84px;
+  font: inherit;
+  font-size: 34px;
+  color: var(--fg);
+  cursor: pointer;
+  padding: 6px;
+}
+.opt.ok { border-color: #16a34a; background: color-mix(in srgb, #16a34a 16%, var(--surface)); }
+.opt.bad { border-color: #dc2626; background: color-mix(in srgb, #dc2626 16%, var(--surface)); }
+
+.link {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 2px 12px;
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 14px;
+  color: var(--fg);
+  text-decoration: none;
+}
+.link .temoji { grid-row: span 2; font-size: 26px; }
+.link .ttitle { font-size: 16px; }
+.link .muted { font-size: 13px; }
+.link.locked { opacity: .55; border-style: dashed; }
+.sect { font-size: 14px; font-weight: 600; color: var(--muted); margin: 6px 0 0; }
+.center { text-align: center; }

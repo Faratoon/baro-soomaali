@@ -1,0 +1,55 @@
+{
+  "topics": [
+    {
+      "id": "qoyska",
+      "title": "Qoyska",
+      "emoji": "👨‍👩‍👧‍👦",
+      "words": [
+        { "id": "hooyo", "so": "hooyo", "en": "mother", "emoji": "👩" },
+        { "id": "aabo", "so": "aabo", "en": "father", "emoji": "👨" },
+        { "id": "aboowe", "so": "aboowe", "en": "brother", "emoji": "🧑" },
+        { "id": "walaal", "so": "walaal", "en": "sister", "emoji": "👧" },
+        { "id": "ayeeyo", "so": "ayeeyo", "en": "grandmother", "emoji": "👵" },
+        { "id": "awoowe", "so": "awoowe", "en": "grandfather", "emoji": "👴" },
+        { "id": "ilmo", "so": "ilmo", "en": "child", "emoji": "👶" },
+        { "id": "wiil", "so": "wiil", "en": "boy", "emoji": "👦" },
+        { "id": "gabar", "so": "gabar", "en": "girl", "emoji": "🧍‍♀️" },
+        { "id": "qoys", "so": "qoys", "en": "family", "emoji": "🏠" }
+      ]
+    },
+    {
+      "id": "cunto",
+      "title": "Cunto",
+      "emoji": "🍲",
+      "words": [
+        { "id": "canjeero", "so": "canjeero", "en": "flatbread", "emoji": "🫓" },
+        { "id": "bariis", "so": "bariis", "en": "rice", "emoji": "🍚" },
+        { "id": "hilib", "so": "hilib", "en": "meat", "emoji": "🥩" },
+        { "id": "digaag", "so": "digaag", "en": "chicken", "emoji": "🍗" },
+        { "id": "kalluun", "so": "kalluun", "en": "fish", "emoji": "🐟" },
+        { "id": "biyo", "so": "biyo", "en": "water", "emoji": "💧" },
+        { "id": "caano", "so": "caano", "en": "milk", "emoji": "🥛" },
+        { "id": "shaah", "so": "shaah", "en": "tea", "emoji": "🍵" },
+        { "id": "malab", "so": "malab", "en": "honey", "emoji": "🍯" },
+        { "id": "muus", "so": "muus", "en": "banana", "emoji": "🍌" }
+      ]
+    },
+    {
+      "id": "salaan",
+      "title": "Salaan",
+      "emoji": "👋",
+      "words": [
+        { "id": "is-ka-warran", "so": "is ka warran?", "en": "how are you?", "emoji": "👋" },
+        { "id": "waa-hagaag", "so": "waa hagaag", "en": "I'm fine", "emoji": "👍" },
+        { "id": "subax-wanaagsan", "so": "subax wanaagsan", "en": "good morning", "emoji": "🌅" },
+        { "id": "galab-wanaagsan", "so": "galab wanaagsan", "en": "good afternoon", "emoji": "🌇" },
+        { "id": "habeen-wanaagsan", "so": "habeen wanaagsan", "en": "good night", "emoji": "🌙" },
+        { "id": "mahadsanid", "so": "mahadsanid", "en": "thank you", "emoji": "🙏" },
+        { "id": "fadlan", "so": "fadlan", "en": "please", "emoji": "🤲" },
+        { "id": "haa", "so": "haa", "en": "yes", "emoji": "✅" },
+        { "id": "maya", "so": "maya", "en": "no", "emoji": "❌" },
+        { "id": "nabadgelyo", "so": "nabadgelyo", "en": "goodbye", "emoji": "🫡" }
+      ]
+    }
+  ]
+}

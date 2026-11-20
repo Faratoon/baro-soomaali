@@ -1,0 +1,52 @@
+{
+  "links": [
+    {
+      "id": "community",
+      "emoji": "💬",
+      "title": "AI-Whatsapp Community",
+      "desc": "Ku biir bulshada — su'aalo, caawinaad iyo wadaagid.",
+      "url": "https://chat.whatsapp.com/DIu9h23H5R28ozxfMFTkdq",
+      "unlock": 0
+    },
+    {
+      "id": "survey",
+      "emoji": "📝",
+      "title": "Website Questionnaire",
+      "desc": "Soo buuxi sahanka — waxaad nala caawinaysaa inaan app-ka hagaajino.",
+      "url": "https://somalibotmaster.net",
+      "unlock": 1
+    },
+    {
+      "id": "ai-class",
+      "emoji": "🤖",
+      "title": "Fasalka Barashada AI",
+      "desc": "Casharrada AI oo af-Soomaali ah.",
+      "url": "https://chat.whatsapp.com/CEDDPttA5a4K6ZkQsDp4ah",
+      "unlock": 1
+    },
+    {
+      "id": "bot-course",
+      "emoji": "⚙️",
+      "title": "WhatsApp Room: AI BOT (Automation) — 4 maalmood",
+      "desc": "Koorsada bot-ka WhatsApp ee 4-ta maalmood.",
+      "url": "https://chat.whatsapp.com/KzkcjwraeYhCsUXaexgNyM",
+      "unlock": 2
+    },
+    {
+      "id": "video",
+      "emoji": "🎬",
+      "title": "AI Video Editing",
+      "desc": "Tafatirka fiidiyowga AI.",
+      "url": "https://chat.whatsapp.com/DIu9h23H5R28ozxfMFTkdq",
+      "unlock": 2
+    },
+    {
+      "id": "work",
+      "emoji": "🤝",
+      "title": "Nala Shaqee — Loom",
+      "desc": "Loom ku soo biir oo nala shaqee.",
+      "url": "https://loom.com/invite/f510cb6235b947838f247150307bfbeb",
+      "unlock": 3
+    }
+  ]
+}

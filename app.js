@@ -1,0 +1,276 @@
+const view = document.getElementById("view");
+const AUDIO_EXT = "wav"; // markaad codka dhabta ah duubto: "mp3"
+const KEY = "baro";
+
+const todayStr = () => new Date().toLocaleDateString("sv-SE");
+const load = () => {
+  let s = {};
+  try { s = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+  return { xp: 0, streak: 0, last: null, learned: {}, best: {}, ...s };
+};
+const save = (s) => localStorage.setItem(KEY, JSON.stringify(s));
+const shuffle = (a) => a.map((v) => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
+
+let topics = null;
+async function data() {
+  if (!topics) topics = await (await fetch("data/topics.json")).json();
+  return topics;
+}
+const T = (id) => topics.topics.find((t) => t.id === id);
+const audioSrc = (t, w) => `audio/${t.id}/${w.id}.${AUDIO_EXT}`;
+
+let linksCache = null;
+async function linksData() {
+  if (!linksCache) linksCache = await (await fetch("data/links.json")).json();
+  return linksCache;
+}
+const doneCount = (d, s) => d.topics.filter((t) => s.best[t.id] !== undefined).length;
+
+// locked links waa div (ma aha <a>) si aan keyboard-ku u taaban link aan furan
+function linkCard(l, done) {
+  const locked = done < l.unlock;
+  const inner = `<span class="temoji">${locked ? "🔒" : l.emoji}</span>
+    <span class="ttitle">${l.title}</span>
+    <span class="muted">${locked ? `Furan ${l.unlock} quiz ka dib` : l.desc}</span>`;
+  return locked
+    ? `<div class="link locked">${inner}</div>`
+    : `<a class="link" href="${l.url}" target="_blank" rel="noopener">${inner}</a>`;
+}
+
+let player;
+const play = (src) => { player?.pause(); player = new Audio(src); player.play().catch(() => {}); };
+
+function markLearned(topicId, wordId) {
+  const s = load();
+  const l = (s.learned[topicId] ||= []);
+  if (!l.includes(wordId)) l.push(wordId);
+  save(s);
+}
+
+function touchStreak(s) {
+  const t = todayStr();
+  if (s.last === t) return;
+  const y = new Date(Date.now() - 864e5).toLocaleDateString("sv-SE");
+  s.streak = s.last === y ? s.streak + 1 : 1;
+  s.last = t;
+}
+
+/* ---------- views ---------- */
+
+async function home() {
+  const d = await data();
+  const s = load();
+  view.innerHTML = `
+    <section class="hero">
+      <div>
+        <h1>Baro Soomaali</h1>
+        <p class="muted">10 daqiiqo maalintii. Eray, cod, ciyaar.</p>
+      </div>
+      <div class="chips">
+        <span class="chip">🔥 ${s.streak}</span>
+        <span class="chip">⭐ ${s.xp}</span>
+      </div>
+    </section>
+    <div class="topics">
+      ${d.topics.map((t) => {
+        const n = (s.learned[t.id] || []).length;
+        return `<button class="topic" data-topic="${t.id}">
+          <span class="temoji">${t.emoji}</span>
+          <span class="ttitle">${t.title}</span>
+          <span class="muted">${n}/${t.words.length} eray</span>
+          <span class="bar"><i style="width:${(n / t.words.length) * 100}%"></i></span>
+        </button>`;
+      }).join("")}
+    </div>
+    <button class="ghost wide" id="prog">📊 Horumarka</button>
+    <button class="ghost wide" id="links">🎁 Fursadaha & Xiriirka</button>`;
+  view.querySelectorAll("[data-topic]").forEach((b) => (b.onclick = () => (location.hash = `#/lesson/${b.dataset.topic}`)));
+  document.getElementById("prog").onclick = () => (location.hash = "#/progress");
+  document.getElementById("links").onclick = () => (location.hash = "#/links");
+}
+
+let step = 0;
+async function lesson(topicId, i = 0) {
+  await data();
+  const t = T(topicId);
+  if (!t) return (location.hash = "#/");
+  step = i;
+  const w = t.words[step];
+  view.innerHTML = `
+    <div class="row">
+      <button class="ghost" id="back">←</button>
+      <span class="muted">${t.emoji} ${t.title} · ${step + 1}/${t.words.length}</span>
+    </div>
+    <div class="card">
+      <div class="emoji">${w.emoji}</div>
+      <div class="word">${w.so}</div>
+      <div class="en muted">${w.en}</div>
+      <button class="btn" id="listen">🔊 Dhageyso</button>
+    </div>
+    <button class="btn primary" id="next">${step === t.words.length - 1 ? "Quiz-ga bilow →" : "Xiga →"}</button>`;
+  document.getElementById("listen").onclick = () => { play(audioSrc(t, w)); markLearned(t.id, w.id); };
+  document.getElementById("back").onclick = () => (location.hash = "#/");
+  document.getElementById("next").onclick = () => {
+    markLearned(t.id, w.id);
+    if (step === t.words.length - 1) location.hash = `#/quiz/${t.id}`;
+    else lesson(topicId, step + 1);
+  };
+}
+
+let quizState = null;
+
+async function startQuiz(topicId) {
+  await data();
+  const t = T(topicId);
+  if (!t) return (location.hash = "#/");
+  const qs = shuffle(t.words.slice()).slice(0, 6).map((w, i) => ({ w, type: i % 2 ? "word" : "audio" }));
+  quizState = { t, qs, i: 0, score: 0, locked: false, finished: false };
+  paintQ();
+}
+
+function paintQ() {
+  const { t, qs, i } = quizState;
+  if (i >= qs.length) return finishQuiz();
+  const item = qs[i];
+  const choices = shuffle([item.w, ...shuffle(t.words.filter((w) => w.id !== item.w.id)).slice(0, 3)]);
+  const prompt = item.type === "audio"
+    ? `<div class="emoji">🎧</div><button class="btn" id="replay">🔊 Dhageyso</button><p class="muted">Maxay tahay?</p>`
+    : `<div class="emoji">${item.w.emoji}</div><p class="muted">Erayga Soomaaliga ah?</p>`;
+  const opts = choices.map((c) => `<button class="opt" data-id="${c.id}">${item.type === "audio" ? c.emoji : c.so}</button>`).join("");
+
+  view.innerHTML = `
+    <div class="row">
+      <button class="ghost" id="back">←</button>
+      <span class="muted">${t.emoji} Quiz · ${i + 1}/${qs.length}</span>
+      <span class="muted">${quizState.score} ✓</span>
+    </div>
+    <div class="card">${prompt}</div>
+    <div class="opts">${opts}</div>`;
+
+  document.getElementById("back").onclick = () => (location.hash = "#/");
+  if (item.type === "audio") document.getElementById("replay").onclick = () => play(audioSrc(t, item.w));
+  view.querySelectorAll(".opt").forEach((b) => (b.onclick = () => answer(b, item)));
+}
+
+function answer(btn, item) {
+  if (quizState.locked) return;
+  quizState.locked = true;
+  const ok = btn.dataset.id === item.w.id;
+  if (ok) { quizState.score++; btn.classList.add("ok"); }
+  else {
+    btn.classList.add("bad");
+    view.querySelectorAll(".opt").forEach((b) => { if (b.dataset.id === item.w.id) b.classList.add("ok"); });
+  }
+  setTimeout(() => {
+    if (!location.hash.startsWith("#/quiz")) return;
+    quizState.locked = false;
+    quizState.i++;
+    paintQ();
+  }, ok ? 650 : 1200);
+}
+
+async function finishQuiz() {
+  const { t, score, qs } = quizState;
+  if (!quizState.finished) {
+    quizState.finished = true;
+    const s = load();
+    s.xp += 10;
+    touchStreak(s);
+    s.learned[t.id] = t.words.map((w) => w.id);
+    s.best[t.id] = Math.max(s.best[t.id] || 0, score);
+    save(s);
+  }
+  const [L, d] = [await linksData(), await data()];
+  const s = load();
+  const done = doneCount(d, s);
+  const unlocked = L.links.filter((l) => l.unlock <= done);
+  const nextLocked = L.links.find((l) => l.unlock > done);
+
+  view.innerHTML = `
+    <div class="card">
+      <div class="emoji">🎉</div>
+      <div class="word">${score}/${qs.length}</div>
+      <p class="muted">Casharkaad dhammaysatay! +10 ⭐</p>
+    </div>
+    <button class="btn" id="share">📤 Natiijada WhatsApp ku dir</button>
+    <h2 class="sect">Fursadaha la furay</h2>
+    ${unlocked.map((l) => linkCard(l, done)).join("")}
+    ${nextLocked ? `<p class="muted center">🔒 ${nextLocked.title} — fur markaad dhamaysato ${nextLocked.unlock} quiz</p>` : ""}
+    <button class="btn primary" id="again">Quiz mar kale</button>
+    <button class="ghost wide" id="home">Casharro kale</button>`;
+
+  document.getElementById("share").onclick = () => {
+    const txt = `Baro Soomaali 🐪\n${t.title}: ${score}/${qs.length}\nXP: ${s.xp} · Casharro: ${done}/${d.topics.length}\n${location.origin}`;
+    window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank", "noopener");
+  };
+  document.getElementById("again").onclick = () => startQuiz(t.id);
+  document.getElementById("home").onclick = () => (location.hash = "#/");
+}
+
+async function linksPage() {
+  const [L, d] = [await linksData(), await data()];
+  const s = load();
+  const done = doneCount(d, s);
+  view.innerHTML = `
+    <div class="row">
+      <button class="ghost" id="back">←</button>
+      <span class="muted">Fursadaha</span>
+    </div>
+    <div class="card">
+      <div class="word">${done}/${d.topics.length}</div>
+      <p class="muted">quiz la dhammeeyay — fursad kastaa waxay furtaa mid ka dib</p>
+    </div>
+    ${L.links.map((l) => linkCard(l, done)).join("")}
+    <p class="muted center">Natiijadaada waxaad "📤 Natiijada WhatsApp ku dir" kaga diri kartaa quiz-ga dhammaadkiisa.</p>`;
+  document.getElementById("back").onclick = () => (location.hash = "#/");
+}
+
+async function progress() {
+  const d = await data();
+  const s = load();
+  const total = d.topics.reduce((n, t) => n + t.words.length, 0);
+  const done = d.topics.reduce((n, t) => n + (s.learned[t.id] || []).length, 0);
+  view.innerHTML = `
+    <div class="row">
+      <button class="ghost" id="back">←</button>
+      <span class="muted">Horumarka</span>
+    </div>
+    <div class="card">
+      <div class="word">${done}/${total}</div>
+      <p class="muted">eray la bartay</p>
+      <div class="chips">
+        <span class="chip">🔥 ${s.streak} maalmood</span>
+        <span class="chip">⭐ ${s.xp} XP</span>
+      </div>
+    </div>
+    ${d.topics.map((t) => {
+      const n = (s.learned[t.id] || []).length;
+      return `<div class="topic static">
+        <span class="temoji">${t.emoji}</span>
+        <span class="ttitle">${t.title}</span>
+        <span class="muted">${n}/${t.words.length} · quiz ${s.best[t.id] ?? "–"}/6</span>
+        <span class="bar"><i style="width:${(n / t.words.length) * 100}%"></i></span>
+      </div>`;
+    }).join("")}
+    <button class="ghost wide" id="reset">Nadiifi xogta</button>`;
+  document.getElementById("back").onclick = () => (location.hash = "#/");
+  document.getElementById("reset").onclick = () => {
+    if (confirm("Ma tirtirtaa horumarka oo dhan?")) { localStorage.removeItem(KEY); progress(); }
+  };
+}
+
+/* ---------- router ---------- */
+
+function route() {
+  const seg = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
+  if (seg[0] === "lesson" && seg[1]) return lesson(seg[1]);
+  if (seg[0] === "quiz" && seg[1]) return startQuiz(seg[1]);
+  if (seg[0] === "progress") return progress();
+  if (seg[0] === "links") return linksPage();
+  return home();
+}
+
+window.addEventListener("hashchange", route);
+route();
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
