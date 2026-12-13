@@ -50,6 +50,57 @@
         { "id": "maya", "so": "maya", "en": "no", "emoji": "❌" },
         { "id": "nabadgelyo", "so": "nabadgelyo", "en": "goodbye", "emoji": "🫡" }
       ]
+    },
+    {
+      "id": "jidhka",
+      "title": "Jidhka",
+      "emoji": "🧍",
+      "words": [
+        { "id": "madax", "so": "madax", "en": "head", "emoji": "😀" },
+        { "id": "indho", "so": "indho", "en": "eyes", "emoji": "👀" },
+        { "id": "dhego", "so": "dhego", "en": "ears", "emoji": "👂" },
+        { "id": "sanka", "so": "sanka", "en": "nose", "emoji": "👃" },
+        { "id": "af", "so": "af", "en": "mouth", "emoji": "👄" },
+        { "id": "gacan", "so": "gacan", "en": "hand", "emoji": "✋" },
+        { "id": "lug", "so": "lug", "en": "leg", "emoji": "🦶" },
+        { "id": "ilko", "so": "ilko", "en": "teeth", "emoji": "🦷" },
+        { "id": "timo", "so": "timo", "en": "hair", "emoji": "💇" },
+        { "id": "wadne", "so": "wadne", "en": "heart", "emoji": "❤️" }
+      ]
+    },
+    {
+      "id": "midabada",
+      "title": "Midabada",
+      "emoji": "🎨",
+      "words": [
+        { "id": "casaan", "so": "casaan", "en": "red", "emoji": "🔴" },
+        { "id": "cagaar", "so": "cagaar", "en": "green", "emoji": "🟢" },
+        { "id": "buluug", "so": "buluug", "en": "blue", "emoji": "🔵" },
+        { "id": "jaalle", "so": "jaalle", "en": "yellow", "emoji": "🟡" },
+        { "id": "madow", "so": "madow", "en": "black", "emoji": "⚫" },
+        { "id": "cad", "so": "cad", "en": "white", "emoji": "⚪" },
+        { "id": "bunni", "so": "bunni", "en": "brown", "emoji": "🟤" },
+        { "id": "oranji", "so": "oranji", "en": "orange", "emoji": "🟠" },
+        { "id": "guduud", "so": "guduud", "en": "purple", "emoji": "🟣" },
+        { "id": "midab", "so": "midab", "en": "color", "emoji": "🎨" }
+      ]
+    },
+    {
+      "id": "xayawaanka",
+      "title": "Xayawaanka",
+      "emoji": "🐘",
+      "words": [
+        { "id": "eey", "so": "eey", "en": "dog", "emoji": "🐕" },
+        { "id": "bisad", "so": "bisad", "en": "cat", "emoji": "🐈" },
+        { "id": "geel", "so": "geel", "en": "camel", "emoji": "🐪" },
+        { "id": "lo", "so": "lo'", "en": "cow", "emoji": "🐄" },
+        { "id": "ido", "so": "ido", "en": "sheep", "emoji": "🐑" },
+        { "id": "libaax", "so": "libaax", "en": "lion", "emoji": "🦁" },
+        { "id": "maroodi", "so": "maroodi", "en": "elephant", "emoji": "🐘" },
+        { "id": "shabeel", "so": "shabeel", "en": "leopard", "emoji": "🐆" },
+        { "id": "daanyeer", "so": "daanyeer", "en": "monkey", "emoji": "🐒" },
+        { "id": "kalluun", "so": "kalluun", "en": "fish", "emoji": "🐟" }
+      ]
     }
   ]
 }

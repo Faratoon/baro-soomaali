@@ -1,8 +1,13 @@
-const CACHE = "baro-v7";
-const SHELL = ["./", "index.html", "app.html", "styles.css", "app.js", "landing.js", "auth.js", "manifest.webmanifest", "data/topics.json", "data/links.json", "data/audio.json", "demo.gif", "icon-192.png", "icon-512.png"];
+const CACHE = "baro-v10";
+const SHELL = ["./", "index.html", "app.html", "styles.css", "app.js", "landing.js", "auth.js", "profile.js", "manifest.webmanifest", "data/topics.json", "data/links.json", "data/audio.json", "demo.gif", "icon-192.png", "icon-512.png"];
 
+// cache: "reload" — haddii kale HTTP cache-du waxay soo celin kartaa fayl duugoobay
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(
+    caches.open(CACHE)
+      .then((c) => Promise.all(SHELL.map((u) => fetch(u, { cache: "reload" }).then((r) => c.put(u, r)))))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener("activate", (e) => {

@@ -1,4 +1,5 @@
 import { makePass, checkPass, unlocked, unlock, lock } from "./auth.js";
+import { kids, MAX_KIDS } from "./profile.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const get = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
@@ -118,16 +119,17 @@ function renderJoinForm() {
     <form id="join-form" novalidate>
       <div class="two">
         <label>Username <input name="user" autocomplete="username" placeholder="fadumo_1" required></label>
-        <label>Da'da <input name="age" type="number" min="3" max="14" value="6"></label>
-      </div>
-      <label>Password <input name="pass" type="password" autocomplete="new-password" placeholder="ugu yaraan 6 xaraf" required></label>
-      <label>Magaca waalidka <input name="parent" autocomplete="name" required></label>
-      <label>Magaca ilmaha <input name="child" required></label>
-      <div class="two">
-        <label>WhatsApp <input name="whatsapp" inputmode="tel" placeholder="+252 61 …"></label>
         <label>Lahjad
           <select name="dialect"><option>Maxaa tiri</option><option>Maay</option></select>
         </label>
+      </div>
+      <label>Password <input name="pass" type="password" autocomplete="new-password" placeholder="ugu yaraan 6 xaraf" required></label>
+      <label>Magaca waalidka <input name="parent" autocomplete="name" required></label>
+      <label>WhatsApp <input name="whatsapp" inputmode="tel" placeholder="+252 61 …"></label>
+      <div class="kids-form">
+        <p class="sect">Ilmaha (ilaa 3)</p>
+        <div id="kids"></div>
+        <button class="ghost wide" id="add-kid" type="button">➕ Ku dar ilmo</button>
       </div>
       <label class="check"><input type="checkbox" name="consent"> Waxaan xaqiijinayaa inaan ahay waalid/masuul ilmaha.</label>
       <p class="err muted" id="join-err"></p>
@@ -137,6 +139,18 @@ function renderJoinForm() {
       <p class="muted">Ma rabtaa inaad isla markiiba tijaabiso? <strong>demo / demo1234</strong></p>
       <button class="ghost wide" id="demo-btn" type="button">🔑 Isticmaal account-ka demo</button>
     </div>`;
+  const addKid = () => {
+    const rows = $("#kids").querySelectorAll(".kid-row").length;
+    if (rows >= MAX_KIDS) return;
+    const row = document.createElement("div");
+    row.className = "kid-row";
+    row.innerHTML = `<label>Magaca ilmaha <input name="child" autocomplete="off" ${rows ? "" : "required"}></label>
+      <label>Da'da <input name="age" type="number" min="3" max="14" value="6" aria-label="Da'da"></label>`;
+    $("#kids").append(row);
+    $("#add-kid").disabled = $("#kids").querySelectorAll(".kid-row").length >= MAX_KIDS;
+  };
+  addKid();
+  $("#add-kid").onclick = addKid;
   $("#join-form").onsubmit = (e) => { e.preventDefault(); submitJoin(e.target); };
   $("#demo-btn").onclick = async () => {
     set("baro.parent", {
@@ -144,8 +158,7 @@ function renderJoinForm() {
       pass: await makePass("demo1234"),
       parent: "Demo",
       whatsapp: "",
-      child: "Ayaan",
-      age: 6,
+      children: [{ id: "k1", name: "Ayaan", age: 6 }],
       dialect: "Maxaa tiri",
       date: today(),
     });
@@ -157,22 +170,27 @@ function renderJoinForm() {
 async function submitJoin(f) {
   const d = Object.fromEntries(new FormData(f));
   const err = $("#join-err");
-  const age = Number(d.age);
   const user = d.user.trim().toLowerCase();
   if (!/^[a-z0-9_]{3,16}$/.test(user)) return (err.textContent = "Username: 3–16 xaraf (a-z, 0-9, _).");
   if ((d.pass || "").length < 6) return (err.textContent = "Password-ku waa ugu yaraan 6 xaraf.");
-  if (!d.parent.trim() || !d.child.trim()) return (err.textContent = "Magaca waalidka iyo ilmaha waa loo baahan yahay.");
+  if (!d.parent.trim()) return (err.textContent = "Magaca waalidka waa loo baahan yahay.");
   if (!d.consent) return (err.textContent = "Waa inaad xaqiijisaa inaad tahay waalid/masuul.");
-  if (!(age >= 3 && age <= 14)) return (err.textContent = "Da'du waa inay u dhexeyso 3–14.");
+  const children = [...f.querySelectorAll(".kid-row")]
+    .map((r) => ({
+      name: r.querySelector('[name="child"]').value.trim(),
+      age: Number(r.querySelector('[name="age"]').value),
+    }))
+    .filter((c) => c.name);
+  if (!children.length) return (err.textContent = "Ugu yaraan hal ilmo ayaa loo baahan yahay.");
+  if (children.some((c) => !(c.age >= 3 && c.age <= 14))) return (err.textContent = "Da'du waa inay u dhexeyso 3–14.");
   set("baro.parent", {
     user,
     pass: await makePass(d.pass),
     parent: d.parent.trim(),
     whatsapp: d.whatsapp.trim(),
-    child: d.child.trim(),
-    age,
     dialect: d.dialect,
     date: today(),
+    children: children.slice(0, MAX_KIDS).map((c, i) => ({ id: "k" + (i + 1), ...c })),
   });
   unlock();
   renderJoin();
@@ -182,7 +200,7 @@ function renderLogin(p) {
   $("#join-box").innerHTML = `
     <div class="lock">
       <p class="okbig">🔒 Geli xogtaada</p>
-      <p class="muted">Ilmaha <strong>${esc(p.child)}</strong> — geli username iyo password.</p>
+      <p class="muted">${kids(p).length > 1 ? "Ilmaha" : "Ilmaha"} <strong>${esc(kids(p).map((k) => k.name).join(", "))}</strong> — geli username iyo password.</p>
       <form id="login-form" class="login-form">
         <input name="user" value="${esc(p.user)}" autocomplete="username" autocapitalize="none" spellcheck="false" aria-label="Username">
         <input name="pass" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password">
@@ -212,11 +230,12 @@ function renderLogin(p) {
 }
 
 function renderJoined(p) {
-  const txt = `Diiwaangelinta Baro Soomaali\nUser: ${p.user}\nWaalid: ${p.parent}\nIlmo: ${p.child} (${p.age} jir)\nLahjad: ${p.dialect}\nWhatsApp: ${p.whatsapp || "-"}`;
+  const ks = kids(p);
+  const txt = `Diiwaangelinta Baro Soomaali\nUser: ${p.user}\nWaalid: ${p.parent}\nIlmaha: ${ks.map((k) => `${k.name} (${k.age} jir)`).join(", ")}\nLahjad: ${p.dialect}\nWhatsApp: ${p.whatsapp || "-"}`;
   $("#join-box").innerHTML = `
     <div class="joined">
       <p class="okbig">✅ Waad ku guulaysatay!</p>
-      <p>Ilmaha <strong>${esc(p.child)}</strong> (${p.age} jir) waa la diiwaangeliyay. Username: <strong>${esc(p.user)}</strong></p>
+      <p>Ilmaha <strong>${esc(ks.map((k) => `${k.name} (${k.age})`).join(", "))}</strong> waa la diiwaangeliyay. Username: <strong>${esc(p.user)}</strong></p>
       <div class="cta">
         <a class="btn primary" href="app.html">Fur app-ka</a>
         <a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt)}">📤 WhatsApp ku dir</a>
@@ -263,9 +282,9 @@ function renderLinks(links) {
 (async () => {
   try {
     const [d, l, a] = await Promise.all([
-      fetch("data/topics.json").then((r) => r.json()),
-      fetch("data/links.json").then((r) => r.json()),
-      fetch("data/audio.json").then((r) => r.json()),
+      fetch("data/topics.json", { cache: "no-store" }).then((r) => r.json()),
+      fetch("data/links.json", { cache: "no-store" }).then((r) => r.json()),
+      fetch("data/audio.json", { cache: "no-store" }).then((r) => r.json()),
     ]);
     words = d.topics.flatMap((t) => t.words);
     renderLinks(l.links);
@@ -277,3 +296,5 @@ function renderLinks(links) {
     $("#quiz-box").innerHTML = `<p class="muted">Xogta lama soo qaadi karin — server-ka shid oo dib u celi.</p>`;
   }
 })();
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {});

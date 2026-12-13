@@ -14,7 +14,7 @@ App yar oo **PWA** ah oo carruurta iyo dadka Soomaalida ee **qurbaha** jooga ku 
 
 ## Maxaa ku jira
 
-- **Topic-yo** (Qoyska, Cunto, Salaan) — 10 eray mid kasta: sawir, eray, tarjumaad iyo cod.
+- **6 topic / 60 eray** (Qoyska, Cunto, Salaan, Jidhka, Midabada, Xayawaanka) — sawir, eray, tarjumaad iyo cod.
 - **Quiz** laba nooc: *maqal → dooro sawir* iyo *sawir → dooro eray*.
 - **XP + streak** maalin kasta (localStorage — account ma jiro).
 - **Offline**: service worker ayaa shell-ka iyo codka soo hore u kaydiya.
@@ -22,7 +22,7 @@ App yar oo **PWA** ah oo carruurta iyo dadka Soomaalida ee **qurbaha** jooga ku 
 - **Fursado**: quiz kasta oo la dhammeeyo waxa uu furaa link fursad (WhatsApp community, koorsooyin, Loom…), mid mid.
 - **Natiijada la wadaag**: badhan WhatsApp ayaa natiijada u diri karta kooxda/qaataha.
 - **Bogga hore (landing)**: hero + demo GIF, quiz 5 su'aalood, kaaliye iyo diiwaangelinta waalidka.
-- **Diiwaangelinta waalidka**: waalid/masuul keliya ayaa qora ilmaha (localStorage + WhatsApp share).
+- **Diiwaangelinta waalidka**: waalid/masuul keliya ayaa qora **ilaa 3 ilmo**; horumar kastaa si gaar ah ayaa loo kaydiyaa.
 - **Kaaliyaha**: jawaabo degdeg ah — sidee loo bilaabo, rakib, offline, waqti, lahjad.
 - **Login waalidka**: username + password (PBKDF2) ayaa furta aagga waalidka — app-ka carruurtu si toos ah ayuu u shaqeeyaa.
 - **Cod & Maqal**: 7 adeeg oo Soomaali ah — idaacado toos ah, sheekooyin carruur iyo buugaag cod leh.
@@ -41,7 +41,9 @@ App yar oo **PWA** ah oo carruurta iyo dadka Soomaalida ee **qurbaha** jooga ku 
 
 `index.html#join` → magaca waalidka, WhatsApp, magaca ilmaha, da' (3–14), lahjad iyo xaqiijinta waalidnimo.
 
-- Xogta waxay ku kaydsan tahay `localStorage` (`baro.parent`) — **server ma jiro**, account ma jiro.
+- Xogta waxay ku kaydsan tahay `localStorage` (`baro.parent`, `children[]`) — **server ma jiro**, account ma jiro.
+- **Ilaa 3 ilmo** account kasta: foomka waxaad ku dari kartaa row-yo dheeraad ah, aagga waalidka (`app.html#/parent`) waxaad ku dari/kala dooran kartaa.
+- Horumar kasta wuxuu leeyahay key gaar: `baro.p.<childId>` (`xp`, `streak`, `learned`, `best`).
 - "📤 WhatsApp ku dir" waxay soo saartaa `wa.me` fariin (diiwaangelinta oo dhan) — halkaas ayaad ka arki kartaa.
 - `app.html` wuxuu ku salaamayaa magaca ilmaha markii la diiwaangeliyo.
 
@@ -111,12 +113,13 @@ baro-soomaali/
 ├── app.html              # app shell (casharro, quiz, progress)
 ├── landing.js            # quiz 5 su'aalood, kaaliyaha, form-ka waalidka
 ├── auth.js               # username + password (PBKDF2) + sessionStorage
+├── profile.js            # kids() + MAX_KIDS = 3
 ├── styles.css            # mobile-first UI + dark mode + landing
 ├── app.js                # router, cashar, quiz, XP, links, waalidka
 ├── sw.js                 # offline cache
 ├── manifest.webmanifest  # install (start_url: app.html)
 ├── data/
-│   ├── topics.json       # 3 topic × 10 eray
+│   ├── topics.json       # 6 topic × 10 eray
 │   ├── links.json        # fursadaha (unlock order)
 │   └── audio.json        # 7 adeeg cod Soomaali ah
 ├── audio/<topic>/<eray>.wav

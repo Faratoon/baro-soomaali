@@ -1,22 +1,34 @@
 import { checkPass, unlocked, unlock, lock } from "./auth.js";
+import { kids, MAX_KIDS } from "./profile.js";
 
 const view = document.getElementById("view");
 const AUDIO_EXT = "wav"; // markaad codka dhabta ah duubto: "mp3"
-const KEY = "baro";
+const LEGACY = "baro"; // xogta hore (hal ilmo)
 
 const todayStr = () => new Date().toLocaleDateString("sv-SE");
+const parent = () => { try { return JSON.parse(localStorage.getItem("baro.parent")); } catch { return null; } };
+const currentKid = () => {
+  const ks = kids(parent());
+  const id = localStorage.getItem("baro.active");
+  return ks.find((k) => k.id === id) || ks[0] || null;
+};
+let CURRENT = currentKid();
+const pkey = () => `baro.p.${CURRENT?.id ?? "guest"}`;
+// ilmo kastaa horumar gaar ah; xogta hore waxay u guurtaa ilmaha koowaad
 const load = () => {
   let s = {};
-  try { s = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+  const first = kids(parent())[0];
+  try {
+    s = JSON.parse(localStorage.getItem(pkey()) || (first && CURRENT?.id === first.id ? localStorage.getItem(LEGACY) : null)) || {};
+  } catch {}
   return { xp: 0, streak: 0, last: null, learned: {}, best: {}, ...s };
 };
-const save = (s) => localStorage.setItem(KEY, JSON.stringify(s));
-const parent = () => { try { return JSON.parse(localStorage.getItem("baro.parent")); } catch { return null; } };
+const save = (s) => localStorage.setItem(pkey(), JSON.stringify(s));
 const shuffle = (a) => a.map((v) => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
 
 let topics = null;
 async function data() {
-  if (!topics) topics = await (await fetch("data/topics.json")).json();
+  if (!topics) topics = await (await fetch("data/topics.json", { cache: "no-store" })).json();
   return topics;
 }
 const T = (id) => topics.topics.find((t) => t.id === id);
@@ -24,7 +36,7 @@ const audioSrc = (t, w) => `audio/${t.id}/${w.id}.${AUDIO_EXT}`;
 
 let linksCache = null;
 async function linksData() {
-  if (!linksCache) linksCache = await (await fetch("data/links.json")).json();
+  if (!linksCache) linksCache = await (await fetch("data/links.json", { cache: "no-store" })).json();
   return linksCache;
 }
 const doneCount = (d, s) => d.topics.filter((t) => s.best[t.id] !== undefined).length;
@@ -63,18 +75,19 @@ function touchStreak(s) {
 async function home() {
   const d = await data();
   const s = load();
-  const p = parent();
+  const ks = kids(parent());
   view.innerHTML = `
     <section class="hero">
       <div>
         <h1>Baro Soomaali</h1>
-        <p class="muted">${p?.child ? `Ku soo dhawow, <strong>${p.child}</strong> 👋` : "10 daqiiqo maalintii. Eray, cod, ciyaar."}</p>
+        <p class="muted">${CURRENT ? `Ku soo dhawow, <strong>${CURRENT.name}</strong> 👋` : "10 daqiiqo maalintii. Eray, cod, ciyaar."}</p>
       </div>
       <div class="chips">
         <span class="chip">🔥 ${s.streak}</span>
         <span class="chip">⭐ ${s.xp}</span>
       </div>
     </section>
+    ${ks.length > 1 ? `<div class="chips kids-switch">${ks.map((k) => `<button class="chip ${k.id === CURRENT.id ? "on" : ""}" data-kid="${k.id}">${k.name}</button>`).join("")}</div>` : ""}
     <div class="topics">
       ${d.topics.map((t) => {
         const n = (s.learned[t.id] || []).length;
@@ -94,6 +107,11 @@ async function home() {
   document.getElementById("prog").onclick = () => (location.hash = "#/progress");
   document.getElementById("parent").onclick = () => (location.hash = "#/parent");
   document.getElementById("links").onclick = () => (location.hash = "#/links");
+  view.querySelectorAll("[data-kid]").forEach((b) => (b.onclick = () => {
+    localStorage.setItem("baro.active", b.dataset.kid);
+    CURRENT = currentKid();
+    home();
+  }));
 }
 
 let step = 0;
@@ -296,7 +314,7 @@ function renderLoginGate(p) {
 
 async function parentPage() {
   const p = parent();
-  if (!p?.child) {
+  if (!kids(p).length) {
     view.innerHTML = `
       <div class="row"><button class="ghost" id="back">←</button><span class="muted">Waalidka</span></div>
       <div class="card">
@@ -309,6 +327,7 @@ async function parentPage() {
   }
   if (p.pass && !unlocked()) return renderLoginGate(p);
 
+  const ks = kids(p);
   const d = await data();
   const s = load();
   const total = d.topics.reduce((n, t) => n + t.words.length, 0);
@@ -317,12 +336,25 @@ async function parentPage() {
     <div class="row"><button class="ghost" id="back">←</button><span class="muted">Waalidka</span></div>
     <div class="card">
       <div class="emoji">👨‍👩‍👧</div>
-      <div class="word">${p.child}</div>
-      <p class="muted">${p.age} jir · ${p.dialect} · waalid: ${p.parent} · @${p.user}</p>
+      <div class="word">${p.parent}</div>
+      <p class="muted">@${p.user} · ${p.dialect}</p>
     </div>
+    <h2 class="sect">Ilmaha (${ks.length}/${MAX_KIDS})</h2>
+    <div class="kids">
+      ${ks.map((k) => `<div class="kid ${k.id === CURRENT?.id ? "on" : ""}">
+        <span class="kidname">${k.name}<span class="muted"> · ${k.age} jir</span></span>
+        ${k.id === CURRENT?.id ? `<span class="chip">⭐</span>` : `<button class="ghost sm" data-switch="${k.id}" type="button">Dooro</button>`}
+        ${ks.length > 1 ? `<button class="ghost sm" data-del="${k.id}" type="button" aria-label="Tirtir ${k.name}">✕</button>` : ""}
+      </div>`).join("")}
+    </div>
+    ${ks.length < MAX_KIDS ? `<form id="kid-add" class="kid-add">
+      <input name="name" placeholder="Magaca ilmaha" required aria-label="Magaca ilmaha">
+      <input name="age" type="number" min="3" max="14" value="6" aria-label="Da'da">
+      <button class="btn primary" type="submit">Ku dar</button>
+    </form>` : `<p class="muted center">3 ilmo ayaa xadka sare ah.</p>`}
     <div class="card">
       <div class="word">${done}/${total}</div>
-      <p class="muted">eray la bartay</p>
+      <p class="muted">${CURRENT?.name} — eray la bartay</p>
       <div class="chips"><span class="chip">🔥 ${s.streak}</span><span class="chip">⭐ ${s.xp}</span></div>
     </div>
     ${d.topics.map((t) => {
@@ -336,8 +368,41 @@ async function parentPage() {
     }).join("")}
     <a class="ghost wide linkbtn" href="index.html#join">⚙️ Beddel xogta</a>
     <button class="ghost wide" id="plock">🔒 Ka bax</button>`;
+
   document.getElementById("back").onclick = () => (location.hash = "#/");
   document.getElementById("plock").onclick = () => { lock(); parentPage(); };
+
+  view.querySelectorAll("[data-switch]").forEach((b) => (b.onclick = () => {
+    localStorage.setItem("baro.active", b.dataset.switch);
+    CURRENT = currentKid();
+    parentPage();
+  }));
+  view.querySelectorAll("[data-del]").forEach((b) => (b.onclick = () => {
+    if (!confirm("Ma tirtirtaa ilmahan?")) return;
+    const prof = parent();
+    prof.children = kids(prof).filter((k) => k.id !== b.dataset.del);
+    delete prof.child;
+    delete prof.age;
+    localStorage.setItem("baro.parent", JSON.stringify(prof));
+    if (localStorage.getItem("baro.active") === b.dataset.del) localStorage.removeItem("baro.active");
+    CURRENT = currentKid();
+    parentPage();
+  }));
+  const add = document.getElementById("kid-add");
+  if (add) add.onsubmit = (e) => {
+    e.preventDefault();
+    const name = add.name.value.trim();
+    const age = Number(add.age.value);
+    if (!name || !(age >= 3 && age <= 14)) return;
+    const prof = parent();
+    const list = kids(prof);
+    if (list.length >= MAX_KIDS) return;
+    prof.children = [...list, { id: "k" + Math.random().toString(36).slice(2, 7), name, age }];
+    delete prof.child;
+    delete prof.age;
+    localStorage.setItem("baro.parent", JSON.stringify(prof));
+    parentPage();
+  };
 }
 
 /* ---------- router ---------- */
@@ -355,4 +420,4 @@ function route() {
 window.addEventListener("hashchange", route);
 route();
 
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {});
