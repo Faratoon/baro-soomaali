@@ -1,4 +1,4 @@
-const CACHE = "baro-v6";
+const CACHE = "baro-v7";
 const SHELL = ["./", "index.html", "app.html", "styles.css", "app.js", "landing.js", "auth.js", "manifest.webmanifest", "data/topics.json", "data/links.json", "data/audio.json", "demo.gif", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", (e) => {

@@ -316,3 +316,8 @@ body.lp {
   .navlink { font-size: 13px; padding: 6px; }
   .lp-nav .btn.small { font-size: 13px; padding: 0 10px; min-height: 36px; }
 }
+.inline-link { color: var(--accent); font-weight: 600; text-decoration: none; }
+.inline-link:hover { text-decoration: underline; }
+.small { font-size: 13px; margin-top: 10px; }
+#join-form input, #join-form select { width: 100%; min-width: 0; max-width: 100%; }
+#join-form .two > label { min-width: 0; }
