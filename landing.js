@@ -1,10 +1,11 @@
-import { makePin, checkPin, unlocked, unlock, lock } from "./auth.js";
+import { makePass, checkPass, unlocked, unlock, lock } from "./auth.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const get = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const set = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 const shuffle = (a) => a.map((v) => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const today = () => new Date().toLocaleDateString("sv-SE");
 
 let words = [];
 const QN = 5;
@@ -54,23 +55,25 @@ function renderResult() {
   const { score: s, list } = qz;
   const n = list.length;
   const msg = s >= 4 ? "Aad baad u fiican tahay! 🎉" : s >= 2 ? "Horumar wanaagsan 👍" : "Waa bilow fiican — casharrada ayaa kaa caawinaya 💪";
+  const logged = !!get("baro.parent")?.pass;
   $("#quiz-box").innerHTML = `
     <div class="card flat center">
       <div class="word">${s}/${n}</div>
       <p class="muted">${msg}</p>
     </div>
     <div class="cta">
-      <a class="btn primary" href="app.html">Fur app-ka oo sii wad</a>
+      <a class="btn primary" href="#join">${logged ? "Waalidka: natiijada fur" : "Waalidka: geli / samee account"}</a>
       <button class="btn" id="q-again" type="button">Dib u celi</button>
-    </div>`;
+    </div>
+    <p class="muted center">Tallaabada xigta: waalidku wuxuu galaa <strong>username + password</strong>.</p>`;
   $("#q-again").onclick = startQuiz;
-  set("baro.quiz", { score: s, n, date: new Date().toLocaleDateString("sv-SE") });
+  set("baro.quiz", { score: s, n, date: today() });
 }
 
 /* ---------- kaaliyaha ---------- */
 
 const COACH = [
-  { q: "Sidee ilmaha u bilaabaa?", k: ["bilaab", "bilow", "sidee", "ilmo", "caruur"], a: "1) Diiwaangeli ilmaha qaybta hoose. 2) Quiz-ga 5 su'aal ku tijaabi. 3) Maalin kasta 10 daqiiqo cashar, streak-ana la soco." },
+  { q: "Sidee ilmaha u bilaabaa?", k: ["bilaab", "bilow", "sidee", "ilmo", "caruur"], a: "1) Quiz-ga 5 su'aal ku tijaabi. 2) Waalidku samee username + password. 3) Maalin kasta 10 daqiiqo cashar." },
   { q: "Intee in le'eg maalintii?", k: ["waqti", "daqiiqo", "maalintii", "intee", "muddo"], a: "10 daqiiqo maalintii waa ku filan yahay. Waqti gaaban oo maalin kasta ka fiican hal saac toddobaadkii." },
   { q: "Ma bilaash baa?", k: ["bilaash", "lacag", "qiimo", "free", "cashar"], a: "Haa, bilaash. Koodhku waa MIT, xogta waxay ku kaydsan tahay qalabkaaga, server ma jiro." },
   { q: "Ma offline ayuu shaqeeyaa?", k: ["offline", "internet", "xiriir", "data"], a: "Haa. Markii hore la soo raro ama la rakibo, casharrada iyo codku way sii shaqeeyaan offline." },
@@ -100,82 +103,120 @@ function say(text) {
   box.classList.add("pop");
 }
 
-/* ---------- diiwaangelinta + PIN-ka waalidka ---------- */
+/* ---------- login / diiwaangelin ---------- */
 
 function renderJoin() {
   const p = get("baro.parent");
-  if (!p?.child) return renderJoinForm();
-  if (p.pin && !unlocked()) return renderLock(p);
+  $("#join-title").textContent = p?.pass ? "Login waalidka" : "Samee account-ka waalidka";
+  if (!p?.pass) return renderJoinForm();
+  if (!unlocked()) return renderLogin(p);
   return renderJoined(p);
 }
 
 function renderJoinForm() {
   $("#join-box").innerHTML = `
     <form id="join-form" novalidate>
-      <label>Magaca waalidka <input name="parent" required autocomplete="name"></label>
-      <label>WhatsApp <input name="whatsapp" inputmode="tel" placeholder="+252 61 …"></label>
-      <label>Magaca ilmaha <input name="child" required autocomplete="off"></label>
       <div class="two">
+        <label>Username <input name="user" autocomplete="username" placeholder="fadumo_1" required></label>
         <label>Da'da <input name="age" type="number" min="3" max="14" value="6"></label>
+      </div>
+      <label>Password <input name="pass" type="password" autocomplete="new-password" placeholder="ugu yaraan 6 xaraf" required></label>
+      <label>Magaca waalidka <input name="parent" autocomplete="name" required></label>
+      <label>Magaca ilmaha <input name="child" required></label>
+      <div class="two">
+        <label>WhatsApp <input name="whatsapp" inputmode="tel" placeholder="+252 61 …"></label>
         <label>Lahjad
           <select name="dialect"><option>Maxaa tiri</option><option>Maay</option></select>
         </label>
       </div>
-      <label>PIN-ka waalidka <input name="pin" inputmode="numeric" pattern="\\d{4,6}" maxlength="6" placeholder="4–6 lambar" autocomplete="new-password" required></label>
       <label class="check"><input type="checkbox" name="consent"> Waxaan xaqiijinayaa inaan ahay waalid/masuul ilmaha.</label>
       <p class="err muted" id="join-err"></p>
-      <button class="btn primary" type="submit">Diiwaangeli</button>
-    </form>`;
+      <button class="btn primary" type="submit">Samee account</button>
+    </form>
+    <div class="demo">
+      <p class="muted">Ma rabtaa inaad isla markiiba tijaabiso? <strong>demo / demo1234</strong></p>
+      <button class="ghost wide" id="demo-btn" type="button">🔑 Isticmaal account-ka demo</button>
+    </div>`;
   $("#join-form").onsubmit = (e) => { e.preventDefault(); submitJoin(e.target); };
+  $("#demo-btn").onclick = async () => {
+    set("baro.parent", {
+      user: "demo",
+      pass: await makePass("demo1234"),
+      parent: "Demo",
+      whatsapp: "",
+      child: "Ayaan",
+      age: 6,
+      dialect: "Maxaa tiri",
+      date: today(),
+    });
+    unlock();
+    renderJoin();
+  };
 }
 
 async function submitJoin(f) {
   const d = Object.fromEntries(new FormData(f));
   const err = $("#join-err");
   const age = Number(d.age);
+  const user = d.user.trim().toLowerCase();
+  if (!/^[a-z0-9_]{3,16}$/.test(user)) return (err.textContent = "Username: 3–16 xaraf (a-z, 0-9, _).");
+  if ((d.pass || "").length < 6) return (err.textContent = "Password-ku waa ugu yaraan 6 xaraf.");
   if (!d.parent.trim() || !d.child.trim()) return (err.textContent = "Magaca waalidka iyo ilmaha waa loo baahan yahay.");
   if (!d.consent) return (err.textContent = "Waa inaad xaqiijisaa inaad tahay waalid/masuul.");
   if (!(age >= 3 && age <= 14)) return (err.textContent = "Da'du waa inay u dhexeyso 3–14.");
-  if (!/^\d{4,6}$/.test(d.pin.trim())) return (err.textContent = "PIN-ku waa 4–6 lambar.");
-  const p = {
+  set("baro.parent", {
+    user,
+    pass: await makePass(d.pass),
     parent: d.parent.trim(),
     whatsapp: d.whatsapp.trim(),
     child: d.child.trim(),
     age,
     dialect: d.dialect,
-    date: new Date().toLocaleDateString("sv-SE"),
-    pin: await makePin(d.pin.trim()),
-  };
-  set("baro.parent", p);
+    date: today(),
+  });
   unlock();
   renderJoin();
 }
 
-function renderLock(p) {
+function renderLogin(p) {
   $("#join-box").innerHTML = `
     <div class="lock">
-      <p class="okbig">🔒 Aagga waalidka</p>
-      <p class="muted">Ilmaha <strong>${esc(p.child)}</strong> — geli PIN-ka waalidka si aad u furto.</p>
-      <form id="pin-form" class="pin-form">
-        <input id="pin" name="pin" inputmode="numeric" maxlength="6" placeholder="••••" autocomplete="current-password" aria-label="PIN-ka waalidka">
-        <button class="btn primary" type="submit">Fur</button>
+      <p class="okbig">🔒 Geli xogtaada</p>
+      <p class="muted">Ilmaha <strong>${esc(p.child)}</strong> — geli username iyo password.</p>
+      <form id="login-form" class="login-form">
+        <input name="user" value="${esc(p.user)}" autocomplete="username" autocapitalize="none" spellcheck="false" aria-label="Username">
+        <input name="pass" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password">
+        <p class="err muted" id="login-err"></p>
+        <button class="btn primary" type="submit">Geli</button>
       </form>
-      <p class="err muted" id="pin-err"></p>
+      <button class="ghost wide" id="forgot" type="button">Ma illowday password-ka?</button>
     </div>`;
-  $("#pin-form").onsubmit = async (e) => {
+  $("#login-form").onsubmit = async (e) => {
     e.preventDefault();
-    const pin = $("#pin").value.trim();
-    if (await checkPin(pin, p.pin)) { unlock(); renderJoin(); }
-    else $("#pin-err").textContent = "PIN-ka waa khalad. Isku day mar kale.";
+    const f = e.target;
+    const okUser = f.user.value.trim().toLowerCase() === p.user;
+    if (okUser && (await checkPass(f.pass.value, p.pass))) {
+      unlock();
+      renderJoin();
+    } else {
+      $("#login-err").textContent = "Username ama password waa khalad.";
+    }
+  };
+  $("#forgot").onclick = () => {
+    if (confirm("Xogta qalabka (diiwaangelinta) waa la tirtirayaa. Ma rabtaa?")) {
+      localStorage.removeItem("baro.parent");
+      lock();
+      renderJoin();
+    }
   };
 }
 
 function renderJoined(p) {
-  const txt = `Diiwaangelinta Baro Soomaali\nWaalid: ${p.parent}\nIlmo: ${p.child} (${p.age} jir)\nLahjad: ${p.dialect}\nWhatsApp: ${p.whatsapp || "-"}`;
+  const txt = `Diiwaangelinta Baro Soomaali\nUser: ${p.user}\nWaalid: ${p.parent}\nIlmo: ${p.child} (${p.age} jir)\nLahjad: ${p.dialect}\nWhatsApp: ${p.whatsapp || "-"}`;
   $("#join-box").innerHTML = `
     <div class="joined">
       <p class="okbig">✅ Waad ku guulaysatay!</p>
-      <p>Ilmaha <strong>${esc(p.child)}</strong> (${p.age} jir) waa la diiwaangeliyay — app-ka wuu salaamayaa.</p>
+      <p>Ilmaha <strong>${esc(p.child)}</strong> (${p.age} jir) waa la diiwaangeliyay. Username: <strong>${esc(p.user)}</strong></p>
       <div class="cta">
         <a class="btn primary" href="app.html">Fur app-ka</a>
         <a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt)}">📤 WhatsApp ku dir</a>
@@ -186,7 +227,13 @@ function renderJoined(p) {
       </div>
     </div>`;
   $("#join-lock").onclick = () => { lock(); renderJoin(); };
-  $("#join-edit").onclick = () => { localStorage.removeItem("baro.parent"); lock(); renderJoin(); };
+  $("#join-edit").onclick = () => {
+    if (confirm("Xogta qalabka waa la tirtirayaa — account cusub ayaa la samaynayaa. Ma rabtaa?")) {
+      localStorage.removeItem("baro.parent");
+      lock();
+      renderJoin();
+    }
+  };
 }
 
 /* ---------- cod & maqal ---------- */

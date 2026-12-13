@@ -1,4 +1,4 @@
-import { checkPin, unlocked, unlock, lock } from "./auth.js";
+import { checkPass, unlocked, unlock, lock } from "./auth.js";
 
 const view = document.getElementById("view");
 const AUDIO_EXT = "wav"; // markaad codka dhabta ah duubto: "mp3"
@@ -266,26 +266,31 @@ async function progress() {
   };
 }
 
-/* ---------- waalidka (PIN) ---------- */
+/* ---------- waalidka (login) ---------- */
 
-function renderPinGate(p) {
+function renderLoginGate(p) {
   view.innerHTML = `
     <div class="row"><button class="ghost" id="back">←</button><span class="muted">Waalidka</span></div>
     <div class="card">
       <div class="emoji">🔒</div>
-      <p class="muted">Ilmaha <strong>${p.child}</strong> — geli PIN-ka waalidka.</p>
-      <form id="pin-form" class="pin-form">
-        <input id="pin" inputmode="numeric" maxlength="6" placeholder="••••" autocomplete="current-password" aria-label="PIN-ka waalidka">
-        <button class="btn primary" type="submit">Fur</button>
+      <p class="muted">Ilmaha <strong>${p.child}</strong> — geli username iyo password.</p>
+      <form id="login-form" class="login-form">
+        <input name="user" value="${p.user}" autocomplete="username" autocapitalize="none" spellcheck="false" aria-label="Username">
+        <input name="pass" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password">
+        <p class="err muted" id="login-err"></p>
+        <button class="btn primary" type="submit">Geli</button>
       </form>
-      <p class="err muted" id="pin-err"></p>
     </div>`;
   document.getElementById("back").onclick = () => (location.hash = "#/");
-  document.getElementById("pin-form").onsubmit = async (e) => {
+  document.getElementById("login-form").onsubmit = async (e) => {
     e.preventDefault();
-    const pin = document.getElementById("pin").value.trim();
-    if (await checkPin(pin, p.pin)) { unlock(); parentPage(); }
-    else document.getElementById("pin-err").textContent = "PIN-ka waa khalad. Isku day mar kale.";
+    const f = e.target;
+    if (f.user.value.trim().toLowerCase() === p.user && (await checkPass(f.pass.value, p.pass))) {
+      unlock();
+      parentPage();
+    } else {
+      document.getElementById("login-err").textContent = "Username ama password waa khalad.";
+    }
   };
 }
 
@@ -302,7 +307,7 @@ async function parentPage() {
     document.getElementById("back").onclick = () => (location.hash = "#/");
     return;
   }
-  if (p.pin && !unlocked()) return renderPinGate(p);
+  if (p.pass && !unlocked()) return renderLoginGate(p);
 
   const d = await data();
   const s = load();
@@ -313,7 +318,7 @@ async function parentPage() {
     <div class="card">
       <div class="emoji">👨‍👩‍👧</div>
       <div class="word">${p.child}</div>
-      <p class="muted">${p.age} jir · ${p.dialect} · waalid: ${p.parent}</p>
+      <p class="muted">${p.age} jir · ${p.dialect} · waalid: ${p.parent} · @${p.user}</p>
     </div>
     <div class="card">
       <div class="word">${done}/${total}</div>

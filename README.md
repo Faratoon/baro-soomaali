@@ -24,7 +24,7 @@ App yar oo **PWA** ah oo carruurta iyo dadka Soomaalida ee **qurbaha** jooga ku 
 - **Bogga hore (landing)**: hero + demo GIF, quiz 5 su'aalood, kaaliye iyo diiwaangelinta waalidka.
 - **Diiwaangelinta waalidka**: waalid/masuul keliya ayaa qora ilmaha (localStorage + WhatsApp share).
 - **Kaaliyaha**: jawaabo degdeg ah — sidee loo bilaabo, rakib, offline, waqti, lahjad.
-- **Login waalidka (PIN)**: PIN 4–6 lambar (PBKDF2) ayaa furta aagga waalidka — app-ka carruurtu si toos ah ayuu u shaqeeyaa.
+- **Login waalidka**: username + password (PBKDF2) ayaa furta aagga waalidka — app-ka carruurtu si toos ah ayuu u shaqeeyaa.
 - **Cod & Maqal**: 7 adeeg oo Soomaali ah — idaacado toos ah, sheekooyin carruur iyo buugaag cod leh.
 
 ## Bogga hore (landing)
@@ -47,12 +47,14 @@ App yar oo **PWA** ah oo carruurta iyo dadka Soomaalida ee **qurbaha** jooga ku 
 
 > Diiwaangelin dhab ah (accounts, macallin/waalid kasta, natiijooyin server-ka) waxay u baahan tahay backend — tusaale Neon Postgres + Functions.
 
-### Login waalidka (PIN)
+### Login waalidka (username + password)
 
-- Diiwaangelinta waxay weyddiisaa **PIN 4–6 lambar**; waxaa lagu kaydiyaa **PBKDF2-SHA256 (100k, salt random)** — `auth.js`.
-- PIN-ka waxaa loo baahan yahay marka la galo `index.html#join` ama `app.html#/parent`.
+- Diiwaangelinta waxay weyddiisaa **username** (3–16: `a-z 0-9 _`) iyo **password** (≥ 6 xaraf); password-ka waxaa lagu kaydiyaa **PBKDF2-SHA256 (100k, salt random)** — `auth.js`.
+- Login waxaa loo baahan yahay marka la galo `index.html#join` ama `app.html#/parent`.
 - Furitaanku wuxuu socdaa `sessionStorage` gudaha tab-ka; "🔒 Ka bax" ayaa damiya.
-- **Ma aha auth server-side**: qof qalabka hela wuu tirtiri karaa xogta; PIN-ka lama beddeli karo haddii la illoobo (xogta waa laga tirtiraa oo dib ayaa loo diiwaangeliyaa).
+- **Account demo**: `demo` / `demo1234` (badhanka "Isticmaal account-ka demo").
+- **Password illoobay**: "Ma illowday password-ka?" wuxuu tirtiraa xogta qalabka oo dib ayaa loo sameeyaa — **ma jiro reset server-side** (server ma jiro).
+- **Ma aha auth server-side**: qof qalabka hela wuu tirtiri karaa xogta.
 
 ## 🎧 Cod & Maqal — adeegyo Soomaali
 
@@ -108,7 +110,7 @@ baro-soomaali/
 ├── index.html            # landing (hero, quiz, diiwaangelin)
 ├── app.html              # app shell (casharro, quiz, progress)
 ├── landing.js            # quiz 5 su'aalood, kaaliyaha, form-ka waalidka
-├── auth.js               # PIN waalidka (PBKDF2) + sessionStorage
+├── auth.js               # username + password (PBKDF2) + sessionStorage
 ├── styles.css            # mobile-first UI + dark mode + landing
 ├── app.js                # router, cashar, quiz, XP, links, waalidka
 ├── sw.js                 # offline cache
