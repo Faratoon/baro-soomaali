@@ -5,6 +5,7 @@ App yar oo **PWA** ah oo carruurta iyo dadka Soomaalida ee **qurbaha** jooga ku 
 [![License: MIT](https://img.shields.io/badge/License-MIT-0f766e.svg)](LICENSE)
 [![PWA](https://img.shields.io/badge/PWA-offline%20ready-0f766e.svg)](#)
 [![Vanilla JS](https://img.shields.io/badge/Vanilla-JS%20%2B%20CSS-f7df1e.svg)](#)
+[![Live](https://img.shields.io/badge/Live-baro--soomaali.vercel.app-000000.svg?logo=vercel)](https://baro-soomaali.vercel.app)
 
 <img src="demo.gif" alt="Baro Soomaali — 3 il-biriqsi demo: cashar, quiz, fursado iyo install" width="320">
 
@@ -183,19 +184,28 @@ Natiijada quiz-ga waxay ku kaydsan tahay **qaabka (device)** — `localStorage`.
 - 🎬 [AI Video Editing](https://chat.whatsapp.com/DIu9h23H5R28ozxfMFTkdq)
 - 🤝 [Nala Shaqee — Loom](https://loom.com/invite/f510cb6235b947838f247150307bfbeb)
 
-## Deploy (GitHub Pages)
+## Live
 
-1. Repo → **Settings → Pages**
-2. Source: **Deploy from a branch** → `main` → `/ (root)`
-3. Link: `https://faratoon.github.io/baro-soomaali/`
+**https://baro-soomaali.vercel.app**
 
-Service worker wuxuu u baahan yahay HTTPS (GitHub Pages wuu bixiyaa). Haddii aad beddesho fayl, `sw.js` `CACHE` version kor u qaad (`baro-v3` → `baro-v4`).
+- **Vercel** (static, build ma jiro): `main` push → production deploy.
+- Local: `./start.sh` → `http://localhost:8080`
+- HTTPS waa loo baahan yahay service worker-ka (Vercel wuu bixiyaa).
+- `vercel.json`: `sw.js` iyo `data/*` oo `no-cache` ah.
+
+<details><summary>GitHub Pages (ikhtiyaar)</summary>
+
+Repo → **Settings → Pages** → branch `main` → `/ (root)` → `https://faratoon.github.io/baro-soomaali/`.
+
+</details>
+
+Service worker: haddii aad beddesho fayl, `sw.js` `CACHE` version kor u qaad (`baro-v10` → `baro-v11`).
 
 ## Roadmap
 
-- [ ] Cod dhab ah (30/30)
-- [ ] Topic-yo cusub: Jidhka, Midabada, Xayawaanka, Tirooyin
-- [ ] Isticmaale-ka-dhexe (account) + natiijada server-ka (waalidka/qaataha)
+- [ ] Cod dhab ah (60/60) — hadda placeholder
+- [ ] Topic cusub: Tirooyin, Wakhtiga
+- [ ] Sync server-ka (account multi-device, waalid/ilmo)
 - [ ] Maay dialect
 - [ ] Ciwaanka "leaderboard" ee fasalada
 
