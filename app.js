@@ -9,6 +9,7 @@ const load = () => {
   return { xp: 0, streak: 0, last: null, learned: {}, best: {}, ...s };
 };
 const save = (s) => localStorage.setItem(KEY, JSON.stringify(s));
+const parent = () => { try { return JSON.parse(localStorage.getItem("baro.parent")); } catch { return null; } };
 const shuffle = (a) => a.map((v) => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
 
 let topics = null;
@@ -60,11 +61,12 @@ function touchStreak(s) {
 async function home() {
   const d = await data();
   const s = load();
+  const p = parent();
   view.innerHTML = `
     <section class="hero">
       <div>
         <h1>Baro Soomaali</h1>
-        <p class="muted">10 daqiiqo maalintii. Eray, cod, ciyaar.</p>
+        <p class="muted">${p?.child ? `Ku soo dhawow, <strong>${p.child}</strong> 👋` : "10 daqiiqo maalintii. Eray, cod, ciyaar."}</p>
       </div>
       <div class="chips">
         <span class="chip">🔥 ${s.streak}</span>

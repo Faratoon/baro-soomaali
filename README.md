@@ -21,6 +21,30 @@ App yar oo **PWA** ah oo carruurta iyo dadka Soomaalida ee **qurbaha** jooga ku 
 - **Install**: telifoonka/host-ka "Add to Home Screen".
 - **Fursado**: quiz kasta oo la dhammeeyo waxa uu furaa link fursad (WhatsApp community, koorsooyin, Loom…), mid mid.
 - **Natiijada la wadaag**: badhan WhatsApp ayaa natiijada u diri karta kooxda/qaataha.
+- **Bogga hore (landing)**: hero + demo GIF, quiz 5 su'aalood, kaaliye iyo diiwaangelinta waalidka.
+- **Diiwaangelinta waalidka**: waalid/masuul keliya ayaa qora ilmaha (localStorage + WhatsApp share).
+- **Kaaliyaha**: jawaabo degdeg ah — sidee loo bilaabo, rakib, offline, waqti, lahjad.
+
+## Bogga hore (landing)
+
+`index.html` waa bogga xayeysiiska; app-ka laftiisu waa `app.html`.
+
+- **Hero** + `demo.gif` + CTA ("Bilow quiz-ga", "Fur app-ka").
+- **Quiz 5 su'aalood**: sawir → eray iyo eray → sawir; jawaab kasta waa la sharraxaa.
+- **Kaaliyaha**: sanduuq su'aalo-badh oo ku salaysan ereyo muhiim ah (`COACH` ee `landing.js`). **Ma aha LLM** — waa rule-based; halkaas ayaa AI dhab ah lagu xiri karaa (fetch → API).
+- **Diiwaangelinta waalidka**: kaliya waalid/masuul ayaa diiwaangelin kara ilmaha.
+- **Fursadaha**: links-ka WhatsApp/Loom/koorsooyin, oo dhammaantood clickable.
+
+## Diiwaangelinta waalidka
+
+`index.html#join` → magaca waalidka, WhatsApp, magaca ilmaha, da' (3–14), lahjad iyo xaqiijinta waalidnimo.
+
+- Xogta waxay ku kaydsan tahay `localStorage` (`baro.parent`) — **server ma jiro**, account ma jiro.
+- "📤 WhatsApp ku dir" waxay soo saartaa `wa.me` fariin (diiwaangelinta oo dhan) — halkaas ayaad ka arki kartaa.
+- `app.html` wuxuu ku salaamayaa magaca ilmaha markii la diiwaangeliyo.
+
+> Diiwaangelin dhab ah (accounts, macallin/waalid kasta, natiijooyin server-ka) waxay u baahan tahay backend — tusaale Neon Postgres + Functions.
+
 
 ## Sida loo shido
 
@@ -37,7 +61,7 @@ Ama:
 python3 -m http.server 8080
 ```
 
-> ⚠️ `index.html` ha ku furin `file://` — `fetch()` wuu xirmayaa, boggu madhan ayuu noqonayaa.
+> ⚠️ `index.html`/`app.html` ha ku furin `file://` — `fetch()` wuu xirmayaa, boggu madhan ayuu noqonayaa.
 
 ## Rakib (Install) — telifoonka
 
@@ -56,11 +80,13 @@ Shuruud: HTTPS (ama `localhost`) — GitHub Pages wuu bixiyaa.
 
 ```
 baro-soomaali/
-├── index.html            # shell
-├── styles.css            # mobile-first UI + dark mode
+├── index.html            # landing (hero, quiz, diiwaangelin)
+├── app.html              # app shell (casharro, quiz, progress)
+├── landing.js            # quiz 5 su'aalood, kaaliyaha, form-ka waalidka
+├── styles.css            # mobile-first UI + dark mode + landing
 ├── app.js                # router, cashar, quiz, XP, links
 ├── sw.js                 # offline cache
-├── manifest.webmanifest  # install
+├── manifest.webmanifest  # install (start_url: app.html)
 ├── data/
 │   ├── topics.json       # 3 topic × 10 eray
 │   └── links.json        # fursadaha (unlock order)

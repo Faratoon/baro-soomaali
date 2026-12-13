@@ -4,13 +4,82 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f766e">
-<title>Baro Soomaali</title>
+<meta name="description" content="Baro Soomaali — app bilaash ah oo carruurta qurbaha ku bartaan afka Soomaaliga: casharro 10 daqiiqo, cod dhab ah, quiz iyo ciyaar. Offline.">
+<title>Baro Soomaali — Ilmahaaga ha ku hadlo Soomaali</title>
 <link rel="stylesheet" href="styles.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 </head>
-<body>
-<main id="view" aria-live="polite"></main>
-<script type="module" src="app.js"></script>
+<body class="lp">
+<header class="lp-nav">
+  <strong>🐪 Baro Soomaali</strong>
+  <a class="btn small" href="app.html">Fur app-ka →</a>
+</header>
+
+<main class="lp-wrap">
+  <section class="lp-hero">
+    <div class="lp-copy">
+      <span class="pill">🇸🇴 Af-Soomaali · Bilaash · Offline</span>
+      <h1>Ilmahaaga ha ku hadlo Soomaali.</h1>
+      <p class="lead">Casharro 10 daqiiqo ah oo leh <strong>cod Soomaali dhab ah</strong>, quiz iyo ciyaaro — qurbaha loo sameeyay. Ma u baahna App Store, wuu shaqeeyaa offline.</p>
+      <div class="cta">
+        <a class="btn primary" href="#quiz">Bilow quiz-ga (5 su'aal)</a>
+        <a class="btn" href="app.html">Fur app-ka</a>
+      </div>
+      <div class="lp-stats">
+        <span><b>30</b> eray</span>
+        <span><b>3</b> topic</span>
+        <span><b>5</b> su'aal</span>
+        <span><b>0</b> kharash</span>
+      </div>
+    </div>
+    <img class="lp-phone" src="demo.gif" alt="Baro Soomaali — demo 3 il-biriqsi" width="320" height="693">
+  </section>
+
+  <section class="lp-sec" id="how">
+    <h2>Sida loo bilaabo</h2>
+    <div class="steps">
+      <div class="step"><span>1</span><h3>Diiwaangeli ilmaha</h3><p class="muted">Waalidka ayaa qora — magac, da' iyo lahjad. 30 il-biriqsi.</p></div>
+      <div class="step"><span>2</span><h3>Tijaabi 5 su'aal</h3><p class="muted">Quiz-ga wuxuu ogaadaa heerka ilmaha — sawirro iyo emoji.</p></div>
+      <div class="step"><span>3</span><h3>10 daqiiqo maalintii</h3><p class="muted">Casharro gaagaaban, streak iyo fursado markii la dhammeeyo.</p></div>
+    </div>
+  </section>
+
+  <section class="lp-sec card coach" id="coach">
+    <h2>🤖 Kaaliyaha — “sidee baan u bilaabaa?”</h2>
+    <p class="muted">Weydii su'aashaada, ama dooro mid hoose. Kaaliyuhu wuxuu kaa caawinayaa bilowga, waqtiga iyo rakibka.</p>
+    <div class="chips coach-chips" id="coach-chips"></div>
+    <div class="coach-box" id="coach-box" aria-live="polite">👋 Ku soo dhawow! Maxaan kuu caawinayaa?</div>
+    <form class="coach-form" id="coach-form">
+      <input id="coach-input" placeholder="Qor su'aashaada…" autocomplete="off" aria-label="Su'aasha">
+      <button class="btn primary" type="submit">Dir</button>
+    </form>
+  </section>
+
+  <section class="lp-sec card" id="quiz">
+    <h2>Quiz-ga 5 su'aalood</h2>
+    <p class="muted">Sawir → eray, iyo eray → sawir. Jawaab kasta waa la sharraxayaa.</p>
+    <div id="quiz-box"></div>
+  </section>
+
+  <section class="lp-sec card" id="join">
+    <h2>Diiwaangelinta waalidka</h2>
+    <p class="muted">Kaliya <strong>waalid/masuul</strong> ayaa diiwaangelin kara ilmaha. Xogta waxay ku kaydsan tahay qalabkaaga.</p>
+    <div id="join-box"></div>
+  </section>
+
+  <section class="lp-sec" id="links">
+    <h2>Fursadaha & bulshada</h2>
+    <p class="muted">Ku biir WhatsApp-ka, koorsooyinka iyo Loom — mid mid markaad horumar sarto.</p>
+    <div class="links" id="links-box"></div>
+  </section>
+</main>
+
+<footer class="lp-foot">
+  <p>MIT · <a href="https://github.com/Faratoon/baro-soomaali">GitHub</a> · <a href="app.html">App-ka</a></p>
+  <p class="muted">Waxaa dhisay bulsho Soomaali ah — codka dhabta ah ayaa wali imanaya.</p>
+</footer>
+
+<script type="module" src="landing.js"></script>
 </body>
 </html>
