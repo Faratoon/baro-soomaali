@@ -6,6 +6,10 @@ App yar oo **PWA** ah oo carruurta iyo dadka Soomaalida ee **qurbaha** jooga ku 
 [![PWA](https://img.shields.io/badge/PWA-offline%20ready-0f766e.svg)](#)
 [![Vanilla JS](https://img.shields.io/badge/Vanilla-JS%20%2B%20CSS-f7df1e.svg)](#)
 
+<img src="demo.gif" alt="Baro Soomaali — 3 il-biriqsi demo: cashar, quiz, fursado iyo install" width="320">
+
+> **3 il-biriqsi**: cashar → quiz → fursadaha la furay → sida loo rakibo.
+
 ---
 
 ## Maxaa ku jira
@@ -21,7 +25,7 @@ App yar oo **PWA** ah oo carruurta iyo dadka Soomaalida ee **qurbaha** jooga ku 
 ## Sida loo shido
 
 ```bash
-git clone https://github.com/<USERNAME>/baro-soomaali.git
+git clone https://github.com/Faratoon/baro-soomaali.git
 cd baro-soomaali
 ./start.sh
 # → http://localhost:8080
@@ -34,6 +38,19 @@ python3 -m http.server 8080
 ```
 
 > ⚠️ `index.html` ha ku furin `file://` — `fetch()` wuu xirmayaa, boggu madhan ayuu noqonayaa.
+
+## Rakib (Install) — telifoonka
+
+App-ku waa PWA: **ma u baahna App Store/Play Store**, oo wuu shaqeeyaa offline ka dib markii la rakibay.
+
+| Qalab | Tallaabooyin |
+|---|---|
+| **Android** (Chrome) | Menu **⋮** → **Add to Home screen** → *Install* |
+| **iPhone** (Safari) | Badhanka **Share** → **Add to Home Screen** → *Add* |
+| **Desktop** (Chrome/Edge) | Cinwaanka (address bar) → icon-ka **Install** / ⊕ |
+
+Shuruud: HTTPS (ama `localhost`) — GitHub Pages wuu bixiyaa.
+
 
 ## Qaab-dhismeedka
 
@@ -48,6 +65,7 @@ baro-soomaali/
 │   ├── topics.json       # 3 topic × 10 eray
 │   └── links.json        # fursadaha (unlock order)
 ├── audio/<topic>/<eray>.wav
+├── demo.gif              # 3s demo (README)
 └── icon-192.png, icon-512.png
 ```
 
@@ -111,7 +129,7 @@ Natiijada quiz-ga waxay ku kaydsan tahay **qaabka (device)** — `localStorage`.
 
 1. Repo → **Settings → Pages**
 2. Source: **Deploy from a branch** → `main` → `/ (root)`
-3. Link: `https://<USERNAME>.github.io/baro-soomaali/`
+3. Link: `https://faratoon.github.io/baro-soomaali/`
 
 Service worker wuxuu u baahan yahay HTTPS (GitHub Pages wuu bixiyaa). Haddii aad beddesho fayl, `sw.js` `CACHE` version kor u qaad (`baro-v3` → `baro-v4`).
 
