@@ -1,4 +1,4 @@
-const CACHE = "baro-v10";
+const CACHE = "baro-v11";
 const SHELL = ["./", "index.html", "app.html", "styles.css", "app.js", "landing.js", "auth.js", "profile.js", "manifest.webmanifest", "data/topics.json", "data/links.json", "data/audio.json", "demo.gif", "icon-192.png", "icon-512.png"];
 
 // cache: "reload" — haddii kale HTTP cache-du waxay soo celin kartaa fayl duugoobay

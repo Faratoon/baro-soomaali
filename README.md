@@ -27,6 +27,7 @@ App yar oo **PWA** ah oo carruurta iyo dadka Soomaalida ee **qurbaha** jooga ku 
 - **Kaaliyaha**: jawaabo degdeg ah — sidee loo bilaabo, rakib, offline, waqti, lahjad.
 - **Login waalidka**: username + password (PBKDF2) ayaa furta aagga waalidka — app-ka carruurtu si toos ah ayuu u shaqeeyaa.
 - **Cod & Maqal**: 7 adeeg oo Soomaali ah — idaacado toos ah, sheekooyin carruur iyo buugaag cod leh.
+- **🃏 AI Flashcards**: kaarar 3D ah (rogid, cod) + nidaam spaced-repetition kuu celiya erayada aad illowday.
 
 ## Bogga hore (landing)
 
@@ -58,6 +59,19 @@ App yar oo **PWA** ah oo carruurta iyo dadka Soomaalida ee **qurbaha** jooga ku 
 - **Account demo**: `demo` / `demo1234` (badhanka "Isticmaal account-ka demo").
 - **Password illoobay**: "Ma illowday password-ka?" wuxuu tirtiraa xogta qalabka oo dib ayaa loo sameeyaa — **ma jiro reset server-side** (server ma jiro).
 - **Ma aha auth server-side**: qof qalabka hela wuu tirtiri karaa xogta.
+
+## 🃏 AI Flashcards (`app.html#/cards`)
+
+Kaarar casri ah: hore = emoji + eray Soomaali + cod; dhabarka = tarjumaad + topic. Saddex qiimeyn: **Mar kale / Waa fiican / Fudud**.
+
+Nidaamku waa **spaced repetition** (SM-2-lite), ma aha LLM:
+
+- `reps`, `ease` (2.5→1.3–3.0), `interval` (maalmood), `due` (maalin).
+- **Mar kale** → `due = maanta` (dib ayaa lagu arki doonaa); **Waa fiican** → `1` maalin ka dib; **Fudud** → `interval × ease × 1.3` (ugu yaraan 3).
+- Deck-ka: erayada **due** hore, ka dib kuwa cusub — **12 kaarar** session kasta.
+- Kaydka: `baro.srs.<childId>`; qiimeyn `Waa fiican`/`Fudud` waxay erayga u calaamadisaa "la bartay" (`learned`), +1 ⭐ kaar kasta.
+
+Haddii aad rabto AI dhab ah (jumlado lagu dhisay, jawaab-bixin), meesha lagu xiri karo waa `cardsPage()` — `fetch` → API.
 
 ## 🎧 Cod & Maqal — adeegyo Soomaali
 

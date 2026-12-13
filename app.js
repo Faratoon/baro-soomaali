@@ -102,10 +102,12 @@ async function home() {
     <button class="ghost wide" id="prog">📊 Horumarka</button>
     <a class="ghost wide linkbtn" href="index.html#audio">🎧 Cod & Maqal</a>
     <button class="ghost wide" id="parent">👨‍👩‍👧 Waalidka</button>
+    <button class="ghost wide" id="cards">🃏 AI Flashcards</button>
     <button class="ghost wide" id="links">🎁 Fursadaha & Xiriirka</button>`;
   view.querySelectorAll("[data-topic]").forEach((b) => (b.onclick = () => (location.hash = `#/lesson/${b.dataset.topic}`)));
   document.getElementById("prog").onclick = () => (location.hash = "#/progress");
   document.getElementById("parent").onclick = () => (location.hash = "#/parent");
+  document.getElementById("cards").onclick = () => (location.hash = "#/cards");
   document.getElementById("links").onclick = () => (location.hash = "#/links");
   view.querySelectorAll("[data-kid]").forEach((b) => (b.onclick = () => {
     localStorage.setItem("baro.active", b.dataset.kid);
@@ -405,6 +407,129 @@ async function parentPage() {
   };
 }
 
+/* ---------- kaarar (adaptive spaced repetition) ---------- */
+
+const SRS_KEY = () => `baro.srs.${CURRENT?.id ?? "guest"}`;
+const srsLoad = () => { try { return JSON.parse(localStorage.getItem(SRS_KEY())) || {}; } catch { return {}; } };
+const srsSave = (m) => localStorage.setItem(SRS_KEY(), JSON.stringify(m));
+const day = () => Math.floor(Date.now() / 864e5);
+const DECK_MAX = 12;
+
+let fc = null;
+
+async function cardsPage() {
+  const d = await data();
+  const srs = srsLoad();
+  const all = d.topics.flatMap((t) => t.words.map((w) => ({ ...w, topic: t.id, topicTitle: t.title })));
+  const due = all.filter((w) => srs[w.id] && srs[w.id].due <= day());
+  const fresh = all.filter((w) => !srs[w.id]);
+  const deck = [...shuffle(due), ...shuffle(fresh)].slice(0, DECK_MAX);
+
+  if (!deck.length) {
+    const next = Math.min(...all.map((w) => srs[w.id]?.due ?? Infinity));
+    const days = Number.isFinite(next) ? next - day() : 0;
+    view.innerHTML = `
+      <div class="row"><button class="ghost" id="back">←</button><span class="muted">Kaarar</span></div>
+      <div class="card">
+        <div class="emoji">✅</div>
+        <p class="muted">Maanta kaarar kuma hadhin${days > 0 ? ` — soo noqo ${days} maalmood` : ""}.</p>
+      </div>
+      <button class="ghost wide" id="home">Casharro</button>`;
+    document.getElementById("back").onclick = () => (location.hash = "#/");
+    document.getElementById("home").onclick = () => (location.hash = "#/");
+    return;
+  }
+  fc = { deck, i: 0, graded: 0 };
+  paintCard();
+}
+
+function paintCard() {
+  const { deck, i } = fc;
+  if (i >= deck.length) return finishCards();
+  const w = deck[i];
+  view.innerHTML = `
+    <div class="row">
+      <button class="ghost" id="back">←</button>
+      <span class="muted">🃏 ${i + 1}/${deck.length}</span>
+      <span class="muted">⭐ ${load().xp}</span>
+    </div>
+    <div class="fc-bar"><i style="width:${(i / deck.length) * 100}%"></i></div>
+    <div class="fc" id="fc" role="button" tabindex="0" aria-label="Rog kaarka">
+      <div class="fc-inner" id="fc-inner">
+        <div class="fc-face fc-front">
+          <button class="fc-audio" id="fc-audio" type="button" aria-label="Dhageyso">🔊</button>
+          <span class="fc-emoji">${w.emoji}</span>
+          <span class="fc-word">${w.so}</span>
+          <span class="fc-hint">Taabo si aad u rogto</span>
+        </div>
+        <div class="fc-face fc-back">
+          <span class="fc-en">${w.en}</span>
+          <span class="fc-topic">${w.topicTitle}</span>
+        </div>
+      </div>
+    </div>
+    <div class="fc-actions" id="fc-actions" hidden>
+      <button class="fc-rate again" data-g="0" type="button">Mar kale</button>
+      <button class="fc-rate good" data-g="1" type="button">Waa fiican</button>
+      <button class="fc-rate easy" data-g="2" type="button">Fudud</button>
+    </div>
+    <p class="muted center" id="fc-note">Kaarar gaaban — 12 kaliya.</p>`;
+
+  const flip = () => {
+    document.getElementById("fc-inner").classList.add("flipped");
+    document.getElementById("fc-actions").hidden = false;
+    document.getElementById("fc-note").textContent = "Sidee baad u xasuusatay?";
+  };
+  const card = document.getElementById("fc");
+  card.onclick = flip;
+  card.onkeydown = (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); flip(); } };
+  document.getElementById("fc-audio").onclick = (e) => {
+    e.stopPropagation();
+    play(audioSrc({ id: w.topic }, w));
+  };
+  view.querySelectorAll(".fc-rate").forEach((b) => (b.onclick = (e) => { e.stopPropagation(); rate(+b.dataset.g); }));
+  document.getElementById("back").onclick = () => (location.hash = "#/");
+}
+
+function rate(grade) {
+  const w = fc.deck[fc.i];
+  const srs = srsLoad();
+  const r = srs[w.id] || { ease: 2.5, interval: 0, reps: 0 };
+  if (grade === 0) {
+    r.interval = 0;
+    r.ease = Math.max(1.3, +(r.ease - 0.2).toFixed(2));
+  } else if (grade === 1) {
+    r.interval = r.reps ? Math.max(1, Math.round(r.interval * r.ease)) : 1;
+  } else {
+    r.interval = Math.max(3, Math.round((r.interval || 1) * r.ease * 1.3));
+    r.ease = Math.min(3, +(r.ease + 0.05).toFixed(2));
+  }
+  r.reps = (r.reps || 0) + 1;
+  r.due = day() + r.interval;
+  srs[w.id] = r;
+  srsSave(srs);
+  if (grade > 0) markLearned(w.topic, w.id);
+  const s = load();
+  s.xp += 1;
+  save(s);
+  fc.graded++;
+  fc.i++;
+  paintCard();
+}
+
+function finishCards() {
+  view.innerHTML = `
+    <div class="card">
+      <div class="emoji">🎴</div>
+      <div class="word">${fc.graded}/${fc.deck.length}</div>
+      <p class="muted">kaarar la dhammeeyay · +${fc.graded} ⭐</p>
+    </div>
+    <button class="btn primary" id="more">Deck cusub</button>
+    <button class="ghost wide" id="home">Casharro</button>`;
+  document.getElementById("more").onclick = cardsPage;
+  document.getElementById("home").onclick = () => (location.hash = "#/");
+}
+
 /* ---------- router ---------- */
 
 function route() {
@@ -413,6 +538,7 @@ function route() {
   if (seg[0] === "quiz" && seg[1]) return startQuiz(seg[1]);
   if (seg[0] === "progress") return progress();
   if (seg[0] === "links") return linksPage();
+  if (seg[0] === "cards") return cardsPage();
   if (seg[0] === "parent") return parentPage();
   return home();
 }
