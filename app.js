@@ -1,5 +1,6 @@
 import { checkPass, unlocked, unlock, lock } from "./auth.js";
 import { kids, MAX_KIDS } from "./profile.js";
+import { initPWA, syncInstall } from "./pwa.js";
 
 const view = document.getElementById("view");
 const AUDIO_EXT = "wav"; // markaad codka dhabta ah duubto: "mp3"
@@ -99,6 +100,7 @@ async function home() {
         </button>`;
       }).join("")}
     </div>
+    <button class="ghost wide" data-install hidden>📲 Rakib app-ka</button>
     <button class="ghost wide" id="prog">📊 Horumarka</button>
     <a class="ghost wide linkbtn" href="index.html#audio">🎧 Cod & Maqal</a>
     <button class="ghost wide" id="parent">👨‍👩‍👧 Waalidka</button>
@@ -109,6 +111,7 @@ async function home() {
   document.getElementById("parent").onclick = () => (location.hash = "#/parent");
   document.getElementById("cards").onclick = () => (location.hash = "#/cards");
   document.getElementById("links").onclick = () => (location.hash = "#/links");
+  syncInstall();
   view.querySelectorAll("[data-kid]").forEach((b) => (b.onclick = () => {
     localStorage.setItem("baro.active", b.dataset.kid);
     CURRENT = currentKid();
@@ -532,8 +535,12 @@ function finishCards() {
 
 /* ---------- router ---------- */
 
+const TITLES = { lesson: "Cashar", quiz: "Quiz", cards: "Kaarar", progress: "Horumarka", links: "Fursadaha", parent: "Waalidka" };
+
 function route() {
   const seg = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
+  const h1 = document.getElementById("page-title");
+  if (h1) h1.textContent = TITLES[seg[0]] || "Baro Soomaali";
   if (seg[0] === "lesson" && seg[1]) return lesson(seg[1]);
   if (seg[0] === "quiz" && seg[1]) return startQuiz(seg[1]);
   if (seg[0] === "progress") return progress();
@@ -546,4 +553,4 @@ function route() {
 window.addEventListener("hashchange", route);
 route();
 
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {});
+initPWA();

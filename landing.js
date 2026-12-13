@@ -1,5 +1,6 @@
 import { makePass, checkPass, unlocked, unlock, lock } from "./auth.js";
 import { kids, MAX_KIDS } from "./profile.js";
+import { initPWA, syncInstall } from "./pwa.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const get = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
@@ -297,4 +298,5 @@ function renderLinks(links) {
   }
 })();
 
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {});
+initPWA();
+syncInstall();
