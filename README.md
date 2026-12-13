@@ -24,6 +24,8 @@ App yar oo **PWA** ah oo carruurta iyo dadka Soomaalida ee **qurbaha** jooga ku 
 - **Bogga hore (landing)**: hero + demo GIF, quiz 5 su'aalood, kaaliye iyo diiwaangelinta waalidka.
 - **Diiwaangelinta waalidka**: waalid/masuul keliya ayaa qora ilmaha (localStorage + WhatsApp share).
 - **Kaaliyaha**: jawaabo degdeg ah — sidee loo bilaabo, rakib, offline, waqti, lahjad.
+- **Login waalidka (PIN)**: PIN 4–6 lambar (PBKDF2) ayaa furta aagga waalidka — app-ka carruurtu si toos ah ayuu u shaqeeyaa.
+- **Cod & Maqal**: 7 adeeg oo Soomaali ah — idaacado toos ah, sheekooyin carruur iyo buugaag cod leh.
 
 ## Bogga hore (landing)
 
@@ -44,6 +46,29 @@ App yar oo **PWA** ah oo carruurta iyo dadka Soomaalida ee **qurbaha** jooga ku 
 - `app.html` wuxuu ku salaamayaa magaca ilmaha markii la diiwaangeliyo.
 
 > Diiwaangelin dhab ah (accounts, macallin/waalid kasta, natiijooyin server-ka) waxay u baahan tahay backend — tusaale Neon Postgres + Functions.
+
+### Login waalidka (PIN)
+
+- Diiwaangelinta waxay weyddiisaa **PIN 4–6 lambar**; waxaa lagu kaydiyaa **PBKDF2-SHA256 (100k, salt random)** — `auth.js`.
+- PIN-ka waxaa loo baahan yahay marka la galo `index.html#join` ama `app.html#/parent`.
+- Furitaanku wuxuu socdaa `sessionStorage` gudaha tab-ka; "🔒 Ka bax" ayaa damiya.
+- **Ma aha auth server-side**: qof qalabka hela wuu tirtiri karaa xogta; PIN-ka lama beddeli karo haddii la illoobo (xogta waa laga tirtiraa oo dib ayaa loo diiwaangeliyaa).
+
+## 🎧 Cod & Maqal — adeegyo Soomaali
+
+Liiska `data/audio.json` (bogga hore: `#audio`):
+
+| Adeeg | Nooc | Link |
+|---|---|---|
+| BBC Soomaali | Toos | [bbc.com/somali](https://www.bbc.com/somali/bbc_somali_radio/liveradio) |
+| VOA Soomaali | Toos | [voasomali.com/live](https://www.voasomali.com/live/audio/65) |
+| Geeljire | Sheekooyin / gabayo | [geeljire.org/series](https://geeljire.org/series) |
+| Sheeko | Carruur | [sheeko.app](https://www.sheeko.app/) |
+| Sheekooyin af-Soomaali | Carruur (Spotify) | [open.spotify.com](https://open.spotify.com/show/712AF2qD6t6WsOxWYwk4jX) |
+| Storybooks Canada | Akhris + cod | [storybookscanada.ca/stories/so](https://www.storybookscanada.ca/stories/so) |
+| Radio Risaala | Toos | [radiorisaala.com/livestream](https://radiorisaala.com/livestream) |
+
+Ku dar adeeg cusub: kaliya `data/audio.json` (emoji, tag, title, desc, url).
 
 
 ## Sida loo shido
@@ -83,13 +108,15 @@ baro-soomaali/
 ├── index.html            # landing (hero, quiz, diiwaangelin)
 ├── app.html              # app shell (casharro, quiz, progress)
 ├── landing.js            # quiz 5 su'aalood, kaaliyaha, form-ka waalidka
+├── auth.js               # PIN waalidka (PBKDF2) + sessionStorage
 ├── styles.css            # mobile-first UI + dark mode + landing
-├── app.js                # router, cashar, quiz, XP, links
+├── app.js                # router, cashar, quiz, XP, links, waalidka
 ├── sw.js                 # offline cache
 ├── manifest.webmanifest  # install (start_url: app.html)
 ├── data/
 │   ├── topics.json       # 3 topic × 10 eray
-│   └── links.json        # fursadaha (unlock order)
+│   ├── links.json        # fursadaha (unlock order)
+│   └── audio.json        # 7 adeeg cod Soomaali ah
 ├── audio/<topic>/<eray>.wav
 ├── demo.gif              # 3s demo (README)
 └── icon-192.png, icon-512.png

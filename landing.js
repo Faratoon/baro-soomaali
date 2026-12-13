@@ -1,3 +1,5 @@
+import { makePin, checkPin, unlocked, unlock, lock } from "./auth.js";
+
 const $ = (s, r = document) => r.querySelector(s);
 const get = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const set = (k, v) => localStorage.setItem(k, JSON.stringify(v));
@@ -98,11 +100,16 @@ function say(text) {
   box.classList.add("pop");
 }
 
-/* ---------- diiwaangelinta ---------- */
+/* ---------- diiwaangelinta + PIN-ka waalidka ---------- */
 
 function renderJoin() {
   const p = get("baro.parent");
-  if (p?.child) return renderJoined(p);
+  if (!p?.child) return renderJoinForm();
+  if (p.pin && !unlocked()) return renderLock(p);
+  return renderJoined(p);
+}
+
+function renderJoinForm() {
   $("#join-box").innerHTML = `
     <form id="join-form" novalidate>
       <label>Magaca waalidka <input name="parent" required autocomplete="name"></label>
@@ -114,6 +121,7 @@ function renderJoin() {
           <select name="dialect"><option>Maxaa tiri</option><option>Maay</option></select>
         </label>
       </div>
+      <label>PIN-ka waalidka <input name="pin" inputmode="numeric" pattern="\\d{4,6}" maxlength="6" placeholder="4–6 lambar" autocomplete="new-password" required></label>
       <label class="check"><input type="checkbox" name="consent"> Waxaan xaqiijinayaa inaan ahay waalid/masuul ilmaha.</label>
       <p class="err muted" id="join-err"></p>
       <button class="btn primary" type="submit">Diiwaangeli</button>
@@ -121,13 +129,14 @@ function renderJoin() {
   $("#join-form").onsubmit = (e) => { e.preventDefault(); submitJoin(e.target); };
 }
 
-function submitJoin(f) {
+async function submitJoin(f) {
   const d = Object.fromEntries(new FormData(f));
   const err = $("#join-err");
   const age = Number(d.age);
   if (!d.parent.trim() || !d.child.trim()) return (err.textContent = "Magaca waalidka iyo ilmaha waa loo baahan yahay.");
   if (!d.consent) return (err.textContent = "Waa inaad xaqiijisaa inaad tahay waalid/masuul.");
   if (!(age >= 3 && age <= 14)) return (err.textContent = "Da'du waa inay u dhexeyso 3–14.");
+  if (!/^\d{4,6}$/.test(d.pin.trim())) return (err.textContent = "PIN-ku waa 4–6 lambar.");
   const p = {
     parent: d.parent.trim(),
     whatsapp: d.whatsapp.trim(),
@@ -135,9 +144,30 @@ function submitJoin(f) {
     age,
     dialect: d.dialect,
     date: new Date().toLocaleDateString("sv-SE"),
+    pin: await makePin(d.pin.trim()),
   };
   set("baro.parent", p);
-  renderJoined(p);
+  unlock();
+  renderJoin();
+}
+
+function renderLock(p) {
+  $("#join-box").innerHTML = `
+    <div class="lock">
+      <p class="okbig">🔒 Aagga waalidka</p>
+      <p class="muted">Ilmaha <strong>${esc(p.child)}</strong> — geli PIN-ka waalidka si aad u furto.</p>
+      <form id="pin-form" class="pin-form">
+        <input id="pin" name="pin" inputmode="numeric" maxlength="6" placeholder="••••" autocomplete="current-password" aria-label="PIN-ka waalidka">
+        <button class="btn primary" type="submit">Fur</button>
+      </form>
+      <p class="err muted" id="pin-err"></p>
+    </div>`;
+  $("#pin-form").onsubmit = async (e) => {
+    e.preventDefault();
+    const pin = $("#pin").value.trim();
+    if (await checkPin(pin, p.pin)) { unlock(); renderJoin(); }
+    else $("#pin-err").textContent = "PIN-ka waa khalad. Isku day mar kale.";
+  };
 }
 
 function renderJoined(p) {
@@ -150,9 +180,24 @@ function renderJoined(p) {
         <a class="btn primary" href="app.html">Fur app-ka</a>
         <a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt)}">📤 WhatsApp ku dir</a>
       </div>
-      <button class="ghost wide" id="join-edit" type="button">Beddel xogta</button>
+      <div class="cta">
+        <button class="ghost" id="join-edit" type="button">Beddel xogta</button>
+        <button class="ghost" id="join-lock" type="button">🔒 Ka bax</button>
+      </div>
     </div>`;
-  $("#join-edit").onclick = () => { localStorage.removeItem("baro.parent"); renderJoin(); };
+  $("#join-lock").onclick = () => { lock(); renderJoin(); };
+  $("#join-edit").onclick = () => { localStorage.removeItem("baro.parent"); lock(); renderJoin(); };
+}
+
+/* ---------- cod & maqal ---------- */
+
+function renderAudio(services) {
+  $("#audio-box").innerHTML = services.map((s) => `
+    <a class="link" href="${s.url}" target="_blank" rel="noopener">
+      <span class="temoji">${s.emoji}</span>
+      <span class="ttitle">${esc(s.title)} <span class="tag">${esc(s.tag)}</span></span>
+      <span class="muted">${esc(s.desc)}</span>
+    </a>`).join("");
 }
 
 /* ---------- links ---------- */
@@ -170,12 +215,14 @@ function renderLinks(links) {
 
 (async () => {
   try {
-    const [d, l] = await Promise.all([
+    const [d, l, a] = await Promise.all([
       fetch("data/topics.json").then((r) => r.json()),
       fetch("data/links.json").then((r) => r.json()),
+      fetch("data/audio.json").then((r) => r.json()),
     ]);
     words = d.topics.flatMap((t) => t.words);
     renderLinks(l.links);
+    renderAudio(a.services);
     startQuiz();
     renderJoin();
     coachInit();

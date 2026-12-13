@@ -1,3 +1,5 @@
+import { checkPin, unlocked, unlock, lock } from "./auth.js";
+
 const view = document.getElementById("view");
 const AUDIO_EXT = "wav"; // markaad codka dhabta ah duubto: "mp3"
 const KEY = "baro";
@@ -85,9 +87,12 @@ async function home() {
       }).join("")}
     </div>
     <button class="ghost wide" id="prog">📊 Horumarka</button>
+    <a class="ghost wide linkbtn" href="index.html#audio">🎧 Cod & Maqal</a>
+    <button class="ghost wide" id="parent">👨‍👩‍👧 Waalidka</button>
     <button class="ghost wide" id="links">🎁 Fursadaha & Xiriirka</button>`;
   view.querySelectorAll("[data-topic]").forEach((b) => (b.onclick = () => (location.hash = `#/lesson/${b.dataset.topic}`)));
   document.getElementById("prog").onclick = () => (location.hash = "#/progress");
+  document.getElementById("parent").onclick = () => (location.hash = "#/parent");
   document.getElementById("links").onclick = () => (location.hash = "#/links");
 }
 
@@ -261,6 +266,75 @@ async function progress() {
   };
 }
 
+/* ---------- waalidka (PIN) ---------- */
+
+function renderPinGate(p) {
+  view.innerHTML = `
+    <div class="row"><button class="ghost" id="back">←</button><span class="muted">Waalidka</span></div>
+    <div class="card">
+      <div class="emoji">🔒</div>
+      <p class="muted">Ilmaha <strong>${p.child}</strong> — geli PIN-ka waalidka.</p>
+      <form id="pin-form" class="pin-form">
+        <input id="pin" inputmode="numeric" maxlength="6" placeholder="••••" autocomplete="current-password" aria-label="PIN-ka waalidka">
+        <button class="btn primary" type="submit">Fur</button>
+      </form>
+      <p class="err muted" id="pin-err"></p>
+    </div>`;
+  document.getElementById("back").onclick = () => (location.hash = "#/");
+  document.getElementById("pin-form").onsubmit = async (e) => {
+    e.preventDefault();
+    const pin = document.getElementById("pin").value.trim();
+    if (await checkPin(pin, p.pin)) { unlock(); parentPage(); }
+    else document.getElementById("pin-err").textContent = "PIN-ka waa khalad. Isku day mar kale.";
+  };
+}
+
+async function parentPage() {
+  const p = parent();
+  if (!p?.child) {
+    view.innerHTML = `
+      <div class="row"><button class="ghost" id="back">←</button><span class="muted">Waalidka</span></div>
+      <div class="card">
+        <div class="emoji">👨‍👩‍👧</div>
+        <p class="muted">Weli ma jiro diiwaangelin.</p>
+        <a class="btn primary linkbtn" href="index.html#join">Diiwaangeli ilmaha</a>
+      </div>`;
+    document.getElementById("back").onclick = () => (location.hash = "#/");
+    return;
+  }
+  if (p.pin && !unlocked()) return renderPinGate(p);
+
+  const d = await data();
+  const s = load();
+  const total = d.topics.reduce((n, t) => n + t.words.length, 0);
+  const done = d.topics.reduce((n, t) => n + (s.learned[t.id] || []).length, 0);
+  view.innerHTML = `
+    <div class="row"><button class="ghost" id="back">←</button><span class="muted">Waalidka</span></div>
+    <div class="card">
+      <div class="emoji">👨‍👩‍👧</div>
+      <div class="word">${p.child}</div>
+      <p class="muted">${p.age} jir · ${p.dialect} · waalid: ${p.parent}</p>
+    </div>
+    <div class="card">
+      <div class="word">${done}/${total}</div>
+      <p class="muted">eray la bartay</p>
+      <div class="chips"><span class="chip">🔥 ${s.streak}</span><span class="chip">⭐ ${s.xp}</span></div>
+    </div>
+    ${d.topics.map((t) => {
+      const n = (s.learned[t.id] || []).length;
+      return `<div class="topic static">
+        <span class="temoji">${t.emoji}</span>
+        <span class="ttitle">${t.title}</span>
+        <span class="muted">${n}/${t.words.length} · quiz ${s.best[t.id] ?? "–"}/6</span>
+        <span class="bar"><i style="width:${(n / t.words.length) * 100}%"></i></span>
+      </div>`;
+    }).join("")}
+    <a class="ghost wide linkbtn" href="index.html#join">⚙️ Beddel xogta</a>
+    <button class="ghost wide" id="plock">🔒 Ka bax</button>`;
+  document.getElementById("back").onclick = () => (location.hash = "#/");
+  document.getElementById("plock").onclick = () => { lock(); parentPage(); };
+}
+
 /* ---------- router ---------- */
 
 function route() {
@@ -269,6 +343,7 @@ function route() {
   if (seg[0] === "quiz" && seg[1]) return startQuiz(seg[1]);
   if (seg[0] === "progress") return progress();
   if (seg[0] === "links") return linksPage();
+  if (seg[0] === "parent") return parentPage();
   return home();
 }
 

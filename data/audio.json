@@ -1,0 +1,60 @@
+{
+  "services": [
+    {
+      "id": "bbc",
+      "emoji": "📻",
+      "tag": "Toos",
+      "title": "BBC Soomaali — Raadiyaha",
+      "desc": "Warar, faallo iyo barnaamijyo maalinle ah oo af-Soomaali ah.",
+      "url": "https://www.bbc.com/somali/bbc_somali_radio/liveradio"
+    },
+    {
+      "id": "voa",
+      "emoji": "🗽",
+      "tag": "Toos",
+      "title": "VOA Soomaali — Codka Mareykanka",
+      "desc": "Idaacad toos ah: warar, falanqayn iyo muusig.",
+      "url": "https://www.voasomali.com/live/audio/65"
+    },
+    {
+      "id": "geeljire",
+      "emoji": "🐪",
+      "tag": "Sheekooyin",
+      "title": "Geeljire — Maktabad cod ah",
+      "desc": "Buugaag, sheekooyin, gabayo iyo heeso af-Soomaali ah oo cod leh.",
+      "url": "https://geeljire.org/series"
+    },
+    {
+      "id": "sheeko",
+      "emoji": "🌙",
+      "tag": "Carruur",
+      "title": "Sheeko — Sheekooyin carruur",
+      "desc": "Sheekooyin Soomaali iyo kuwo Islaami ah oo la maqli karo.",
+      "url": "https://www.sheeko.app/"
+    },
+    {
+      "id": "spotify",
+      "emoji": "🎧",
+      "tag": "Carruur",
+      "title": "Sheekooyin af-Soomaali (Spotify)",
+      "desc": "Sheekooyin gaagaaban oo carruurta loo turjumay — maqal bilaash.",
+      "url": "https://open.spotify.com/show/712AF2qD6t6WsOxWYwk4jX"
+    },
+    {
+      "id": "storybooks",
+      "emoji": "📖",
+      "tag": "Akhris + cod",
+      "title": "Storybooks Canada — Soomaali",
+      "desc": "Sheekooyin carruur oo qoraal iyo cod wata, heerar kala duwan.",
+      "url": "https://www.storybookscanada.ca/stories/so"
+    },
+    {
+      "id": "risaala",
+      "emoji": "📡",
+      "tag": "Toos",
+      "title": "Radio Risaala — Muqdisho",
+      "desc": "Idaacad toos ah oo warar iyo barnaamijyo Soomaali ah.",
+      "url": "https://radiorisaala.com/livestream"
+    }
+  ]
+}

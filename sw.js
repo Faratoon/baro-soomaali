@@ -1,5 +1,5 @@
-const CACHE = "baro-v4";
-const SHELL = ["./", "index.html", "app.html", "styles.css", "app.js", "landing.js", "manifest.webmanifest", "data/topics.json", "data/links.json", "demo.gif", "icon-192.png", "icon-512.png"];
+const CACHE = "baro-v5";
+const SHELL = ["./", "index.html", "app.html", "styles.css", "app.js", "landing.js", "auth.js", "manifest.webmanifest", "data/topics.json", "data/links.json", "data/audio.json", "demo.gif", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
